@@ -48,13 +48,36 @@ function addDetails(group,cx,cz){
  trailGeo.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));trailGeo.setIndex(indices);trailGeo.computeVertexNormals();
  const path=new THREE.Mesh(trailGeo,trailMat);group.add(path);
 }
+
+const fallX=65,fallZ=-3990;
+const waterfallMat=new THREE.MeshStandardMaterial({color:0x8edcf0,transparent:true,opacity:.83,roughness:.2,side:THREE.DoubleSide,emissive:0x123747});
+const poolMat=new THREE.MeshStandardMaterial({color:0x328da1,transparent:true,opacity:.85,roughness:.3,side:THREE.DoubleSide});
+const sprayMat=new THREE.MeshBasicMaterial({color:0xdafaff,transparent:true,opacity:.6,side:THREE.DoubleSide});
+function addWaterfall(group,cx,cz){
+ if(cx!==Math.round(fallX/CHUNK)||cz!==Math.round(fallZ/CHUNK))return;
+ const ground=height(fallX,fallZ),cliffHeight=24;
+ const cliff=new THREE.Mesh(new THREE.CylinderGeometry(14,20,cliffHeight,9),rockMat);
+ cliff.position.set(fallX,ground+cliffHeight*.5-1,fallZ-5);cliff.scale.z=.85;group.add(cliff);
+ const water=new THREE.Mesh(new THREE.PlaneGeometry(9,cliffHeight-2,1,12),waterfallMat);
+ water.position.set(fallX,ground+cliffHeight*.5,fallZ+7);group.add(water);
+ const pool=new THREE.Mesh(new THREE.CircleGeometry(17,28),poolMat);
+ pool.rotation.x=-Math.PI/2;pool.position.set(fallX,ground+.32,fallZ+13);pool.scale.set(1.2,.8,1);group.add(pool);
+ const foam=new THREE.Mesh(new THREE.CircleGeometry(7,24),sprayMat);
+ foam.rotation.x=-Math.PI/2;foam.position.set(fallX,ground+.42,fallZ+8);group.add(foam);
+ for(let i=0;i<18;i++){
+  const angle=i*2.399,rad=18+hash(i,43)*8;
+  const rx=fallX+Math.cos(angle)*rad,rz=fallZ+10+Math.sin(angle)*rad;
+  const boulder=new THREE.Mesh(rockG,rockMat);boulder.position.set(rx,height(rx,rz)+1.5,rz);
+  boulder.scale.set(2+hash(i,1)*3,1.5+hash(i,2)*3,2+hash(i,3)*3);group.add(boulder);
+ }
+}
 const loaded=new Map(),dummy=new THREE.Object3D();
-function createChunk(cx,cz){const group=new THREE.Group(),geo=new THREE.PlaneGeometry(CHUNK,CHUNK,RES,RES);geo.rotateX(-Math.PI/2);const p=geo.attributes.position,cs=[];for(let i=0;i<p.count;i++){const wx=cx*CHUNK+p.getX(i),wz=cz*CHUNK+p.getZ(i),h=height(wx,wz);p.setY(i,h);const c=new THREE.Color(h>85?0x92928b:h<2?0xd9c69e:colors[biome(wx,wz)]);c.multiplyScalar(.86+.23*noise(wx,wz,45));cs.push(c.r,c.g,c.b)}geo.setAttribute('color',new THREE.Float32BufferAttribute(cs,3));geo.computeVertexNormals();group.add(new THREE.Mesh(geo,mat));const trees=[],rocks=[];for(let i=0;i<115;i++){const rx=hash(cx*307+i,cz*131+i*7),rz=hash(cx*173+i*3,cz*239+i*11),wx=cx*CHUNK+(rx-.5)*CHUNK,wz=cz*CHUNK+(rz-.5)*CHUNK,h=height(wx,wz),b=biome(wx,wz);if(h<2||h>95||b==='Rocky Highlands'||hash(cx+i,cz-i)<(b==='Sunlit Savanna'?.75:.22))continue;trees.push([wx,h,wz,5+hash(i+cx,cz)*7])}const trunks=new THREE.InstancedMesh(trunkG,trunkMat,trees.length),leaves=new THREE.InstancedMesh(leafG,leafMat,trees.length);trees.forEach(([tx,ty,tz,h],i)=>{dummy.position.set(tx,ty+h*.42,tz);dummy.scale.set(1,h*.84,1);dummy.rotation.set(0,0,0);dummy.updateMatrix();trunks.setMatrixAt(i,dummy.matrix);dummy.position.set(tx,ty+h*.92,tz);dummy.scale.set(2.6,h*.68,2.6);dummy.updateMatrix();leaves.setMatrixAt(i,dummy.matrix)});trunks.instanceMatrix.needsUpdate=true;leaves.instanceMatrix.needsUpdate=true;group.add(trunks,leaves);for(let i=0;i<10;i++){const wx=cx*CHUNK+(hash(cx+i*7,cz)-.5)*CHUNK,wz=cz*CHUNK+(hash(cx,cz+i*13)-.5)*CHUNK,h=height(wx,wz);if(h<3)continue;const r=new THREE.Mesh(rockG,rockMat);r.position.set(wx,h+.4,wz);r.scale.set(1+hash(i,cx)*3,.5+hash(i,cz)*2,1+hash(cx,cz+i)*2);group.add(r)}addDetails(group,cx,cz);scene.add(group);loaded.set(cx+','+cz,group)}
+function createChunk(cx,cz){const group=new THREE.Group(),geo=new THREE.PlaneGeometry(CHUNK,CHUNK,RES,RES);geo.rotateX(-Math.PI/2);const p=geo.attributes.position,cs=[];for(let i=0;i<p.count;i++){const wx=cx*CHUNK+p.getX(i),wz=cz*CHUNK+p.getZ(i),h=height(wx,wz);p.setY(i,h);const c=new THREE.Color(h>85?0x92928b:h<2?0xd9c69e:colors[biome(wx,wz)]);c.multiplyScalar(.86+.23*noise(wx,wz,45));cs.push(c.r,c.g,c.b)}geo.setAttribute('color',new THREE.Float32BufferAttribute(cs,3));geo.computeVertexNormals();group.add(new THREE.Mesh(geo,mat));const trees=[],rocks=[];for(let i=0;i<115;i++){const rx=hash(cx*307+i,cz*131+i*7),rz=hash(cx*173+i*3,cz*239+i*11),wx=cx*CHUNK+(rx-.5)*CHUNK,wz=cz*CHUNK+(rz-.5)*CHUNK,h=height(wx,wz),b=biome(wx,wz);if(h<2||h>95||b==='Rocky Highlands'||hash(cx+i,cz-i)<(b==='Sunlit Savanna'?.75:.22))continue;trees.push([wx,h,wz,5+hash(i+cx,cz)*7])}const trunks=new THREE.InstancedMesh(trunkG,trunkMat,trees.length),leaves=new THREE.InstancedMesh(leafG,leafMat,trees.length);trees.forEach(([tx,ty,tz,h],i)=>{dummy.position.set(tx,ty+h*.42,tz);dummy.scale.set(1,h*.84,1);dummy.rotation.set(0,0,0);dummy.updateMatrix();trunks.setMatrixAt(i,dummy.matrix);dummy.position.set(tx,ty+h*.92,tz);dummy.scale.set(2.6,h*.68,2.6);dummy.updateMatrix();leaves.setMatrixAt(i,dummy.matrix)});trunks.instanceMatrix.needsUpdate=true;leaves.instanceMatrix.needsUpdate=true;group.add(trunks,leaves);for(let i=0;i<10;i++){const wx=cx*CHUNK+(hash(cx+i*7,cz)-.5)*CHUNK,wz=cz*CHUNK+(hash(cx,cz+i*13)-.5)*CHUNK,h=height(wx,wz);if(h<3)continue;const r=new THREE.Mesh(rockG,rockMat);r.position.set(wx,h+.4,wz);r.scale.set(1+hash(i,cx)*3,.5+hash(i,cz)*2,1+hash(cx,cz+i)*2);group.add(r)}addDetails(group,cx,cz);addWaterfall(group,cx,cz);scene.add(group);loaded.set(cx+','+cz,group)}
 function updateChunks(){const cx=Math.round(x/CHUNK),cz=Math.round(z/CHUNK),wanted=new Set();for(let a=-RADIUS;a<=RADIUS;a++)for(let b=-RADIUS;b<=RADIUS;b++){const xx=cx+a,zz=cz+b;if(Math.abs(xx*CHUNK)>MAX+CHUNK||Math.abs(zz*CHUNK)>MAX+CHUNK)continue;const key=xx+','+zz;wanted.add(key);if(!loaded.has(key))createChunk(xx,zz)}for(const [key,g] of loaded)if(!wanted.has(key)){scene.remove(g);g.traverse(o=>{if(o.geometry&&!([trunkG,leafG,rockG,fernGeo,flowerGeo,logGeo].includes(o.geometry)))o.geometry.dispose()});loaded.delete(key)}}
 const ocean=new THREE.Mesh(new THREE.PlaneGeometry(12000,12000),new THREE.MeshStandardMaterial({color:0x236d88,roughness:.34,metalness:.15}));ocean.rotation.x=-Math.PI/2;ocean.position.y=-1.5;scene.add(ocean);
 let x=0,z=-4220,yaw=Math.PI,pitch=0,walkYaw=Math.PI,looking=false,wasMoving=false;const keys={},axes={move:[0,0],look:[0,0]};function reset(){x=0;z=-4220;yaw=Math.PI;walkYaw=Math.PI;wasMoving=false;pitch=0;updateChunks()}document.getElementById('reset').onclick=reset;
 for(const [id,key] of [['move','move'],['look','look']]){const el=document.getElementById(id),nub=el.firstElementChild;function set(e){const r=el.getBoundingClientRect(),dx=(e.clientX-r.left-r.width/2)/(r.width*.5),dy=(e.clientY-r.top-r.height/2)/(r.height*.5),len=Math.max(1,Math.hypot(dx,dy));axes[key]=[dx/len,dy/len];nub.style.transform='translate('+axes[key][0]*38+'px,'+axes[key][1]*38+'px)'}el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);if(key==='look')looking=true;set(e)};el.onpointermove=e=>{if(el.hasPointerCapture(e.pointerId))set(e)};el.onpointerup=el.onpointercancel=()=>{axes[key]=[0,0];if(key==='look')looking=false;nub.style.transform=''}}window.onkeydown=e=>{keys[e.key.toLowerCase()]=true};window.onkeyup=e=>{keys[e.key.toLowerCase()]=false};
-let drag=null;renderer.domElement.onpointerdown=e=>{drag=[e.pointerId,e.clientX,e.clientY];renderer.domElement.setPointerCapture(e.pointerId)};renderer.domElement.onpointermove=e=>{if(!drag||drag[0]!==e.pointerId)return;yaw-=(e.clientX-drag[1])*.005;pitch=THREE.MathUtils.clamp(pitch-(e.clientY-drag[2])*.004,-1.2,1.2);drag=[e.pointerId,e.clientX,e.clientY]};renderer.domElement.onpointerup=()=>drag=null;
+let drag=null;renderer.domElement.onpointerdown=e=>{drag=[e.pointerId,e.clientX,e.clientY];renderer.domElement.setPointerCapture(e.pointerId)};renderer.domElement.onpointermove=e=>{if(!drag||drag[0]!==e.pointerId)return;yaw-=(e.clientX-drag[1])*.0035;pitch=THREE.MathUtils.clamp(pitch-(e.clientY-drag[2])*.003,-1.2,1.2);drag=[e.pointerId,e.clientX,e.clientY]};renderer.domElement.onpointerup=()=>drag=null;
 const clock=new THREE.Clock();let lastChunk='';function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.06);
 const forward=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)-axes.move[1];
 const steer=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+axes.move[0];
@@ -62,8 +85,8 @@ const moving=Math.abs(forward)>.07;
 if(moving&&!wasMoving)walkYaw=yaw;
 wasMoving=moving;
 walkYaw-=steer*1.35*dt;
-if(looking){yaw-=axes.look[0]*1.05*dt;pitch=THREE.MathUtils.clamp(pitch-axes.look[1]*.7*dt,-1.1,1.1)}
-else {const delta=Math.atan2(Math.sin(walkYaw-yaw),Math.cos(walkYaw-yaw));yaw+=delta*Math.min(1,dt*7);pitch+=(0-pitch)*Math.min(1,dt*3)}
+if(looking){yaw-=axes.look[0]*.72*dt;pitch=THREE.MathUtils.clamp(pitch-axes.look[1]*.5*dt,-1.1,1.1)}
+else {const delta=Math.atan2(Math.sin(walkYaw-yaw),Math.cos(walkYaw-yaw));yaw+=delta*Math.min(1,dt*4.5);pitch+=(0-pitch)*Math.min(1,dt*3)}
 const speed=7;
 x=THREE.MathUtils.clamp(x-Math.sin(walkYaw)*forward*speed*dt,-MAX,MAX);
 z=THREE.MathUtils.clamp(z-Math.cos(walkYaw)*forward*speed*dt,-MAX,MAX);
