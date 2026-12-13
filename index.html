@@ -8,69 +8,37 @@ const camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,400);const
 scene.add(new THREE.HemisphereLight(0xe5f5ff,0x4b6143,1.65));const sun=new THREE.DirectionalLight(0xffedcf,2.5);sun.position.set(-40,80,25);scene.add(sun);
 const waterUniforms={uTime:{value:0},uCamera:{value:new THREE.Vector3()}};
 const waterMat=new THREE.ShaderMaterial({uniforms:waterUniforms,side:THREE.DoubleSide,vertexShader:`
-uniform float uTime;
 varying vec3 vWorld;
-float swell(vec2 p,float t){
- return .19*sin(dot(p,normalize(vec2(.72,.69)))*.29-t*.92)
-       +.12*sin(dot(p,normalize(vec2(-.41,.91)))*.46-t*1.18)
-       +.045*sin(dot(p,vec2(.9,.5))*1.3-t*2.1);
-}
-void main(){
- vec3 pos=position;
- pos.z+=swell(position.xy,uTime);
- vec4 world=modelMatrix*vec4(pos,1.);
- vWorld=world.xyz;
- gl_Position=projectionMatrix*viewMatrix*world;
-}
+void main(){vec4 world=modelMatrix*vec4(position,1.);vWorld=world.xyz;gl_Position=projectionMatrix*viewMatrix*world;}
 `,fragmentShader:`
 precision highp float;
-uniform float uTime;
 uniform vec3 uCamera;
 varying vec3 vWorld;
-float ripple(vec2 p){
- float a=sin(dot(p,vec2(.79,.61))*1.45-uTime*1.7);
- float b=sin(dot(p,vec2(-.54,.84))*2.7-uTime*2.25);
- float c=sin(dot(p,vec2(.92,-.39))*5.6-uTime*3.15);
- float d=sin(dot(p,vec2(.24,.97))*9.2+uTime*4.1);
- return a*.16+b*.055+c*.014+d*.006;
-}
 float terrain(vec2 p){
- float r=length(p);
- float edge=smoothstep(90.,160.,r);
+ float r=length(p),edge=smoothstep(90.,160.,r);
  return (1.-edge)*(3.5+6.*sin(p.x*.045)*cos(p.y*.05)+2.4*sin(p.y*.11+p.x*.045))-edge*6.;
 }
 void main(){
  vec2 p=vWorld.xz;
- float eps=.08;
- float gx=(ripple(p+vec2(eps,0.))-ripple(p-vec2(eps,0.)))/(2.*eps);
- float gz=(ripple(p+vec2(0.,eps))-ripple(p-vec2(0.,eps)))/(2.*eps);
- vec3 n=normalize(vec3(-gx*.43,1.,-gz*.43));
- vec3 viewDir=normalize(uCamera-vWorld);
- vec3 sunDir=normalize(vec3(-.38,.86,.29));
- float ndv=max(dot(n,viewDir),0.);
- float fresnel=pow(1.-ndv,4.);
- float sun=pow(max(dot(reflect(-sunDir,n),viewDir),0.),180.);
- float glint=pow(max(dot(reflect(-sunDir,n),viewDir),0.),600.);
  float depth=max(0.,-1.6-terrain(p));
- float shallow=1.-smoothstep(.5,14.,depth);
- vec3 ocean=vec3(.008,.075,.135);
- vec3 lagoon=vec3(.015,.29,.33);
- vec3 base=mix(ocean,lagoon,shallow*.76);
- float micro=ripple(p*1.7+vec2(12.,-9.))*.09;
- base+=micro*vec3(.06,.12,.15);
- base=mix(base,vec3(.22,.42,.53),fresnel*.27);
- base+=vec3(.85,.89,.78)*(sun*.37+glint*.13);
- // Small broken foam flecks only near the actual shoreline, not offshore stripes.
- float nearShore=1.-smoothstep(.0,2.6,depth);
- float broken=sin(p.x*1.13+uTime*1.1+sin(p.y*.7))*sin(p.y*1.74-uTime*.9);
- float foam=nearShore*smoothstep(.64,.9,broken)*.27;
- base=mix(base,vec3(.77,.87,.84),foam);
+ float shallow=1.-smoothstep(.2,15.,depth);
+ vec3 deep=vec3(.009,.075,.15);
+ vec3 coastal=vec3(.025,.26,.29);
+ vec3 base=mix(deep,coastal,shallow*.8);
+ // Calm, glassy surface: view-dependent sky reflection without wave stripes or foam.
+ vec3 viewDir=normalize(uCamera-vWorld);
+ float fresnel=pow(1.-clamp(viewDir.y,0.,1.),5.);
+ vec3 sky=vec3(.29,.51,.64);
+ base=mix(base,sky,fresnel*.34);
+ // Very slight, broad tonal variation to avoid a perfectly flat painted plane.
+ float variation=sin(p.x*.037+p.y*.021)*sin(p.y*.043-p.x*.017);
+ base+=variation*.009*vec3(.45,.75,.8);
  gl_FragColor=vec4(base,1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
 }
 `});
-const water=new THREE.Mesh(new THREE.PlaneGeometry(1000,1000,220,220),waterMat);
+const water=new THREE.Mesh(new THREE.PlaneGeometry(1000,1000,2,2),waterMat);
 water.rotation.x=-Math.PI/2;water.position.y=-1.6;scene.add(water);
 function height(x,z){let r=Math.hypot(x,z);let edge=THREE.MathUtils.smoothstep(r,90,160);return (1-edge)*(3.5+6*Math.sin(x*.045)*Math.cos(z*.05)+2.4*Math.sin(z*.11+x*.045)) -edge*6}
 function noise(x,z){return Math.sin(x*.41+Math.cos(z*.18))*Math.cos(z*.36-x*.11)*.18+Math.sin(x*1.8+z*.9)*.045}const N=190,S=375;let geo=new THREE.PlaneGeometry(S,S,N,N);geo.rotateX(-Math.PI/2);const p=geo.attributes.position;let colors=[];const sand=new THREE.Color(0xe5d4aa),grass=new THREE.Color(0xb1c4a1),high=new THREE.Color(0x9fb68f);for(let i=0;i<p.count;i++){let x=p.getX(i),z=p.getZ(i),y=height(x,z)+noise(x,z);p.setY(i,y);let c=(y<2.5?sand:y>5?high:grass).clone();let n=.82+.22*Math.sin(x*.7+Math.cos(z*.4))+.08*Math.sin(z*2.3+x*1.7);c.multiplyScalar(n);colors.push(c.r,c.g,c.b)}geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));geo.computeVertexNormals();scene.add(new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide,roughness:1})));
