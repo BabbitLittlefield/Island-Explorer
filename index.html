@@ -19,27 +19,27 @@ uniform float uTime;
 uniform vec3 uCamera;
 varying vec3 vWorld;
 varying float vWave;
-float waves(vec2 p){return sin(p.x*.26+uTime*1.25)*sin(p.y*.17-uTime*.8)+.45*sin(p.x*.91+p.y*.44-uTime*2.1)+.23*sin(p.y*1.9-p.x*.6+uTime*2.7);}
+float waves(vec2 p){return .55*sin(p.x*.26+uTime*1.25)*sin(p.y*.17-uTime*.8)+.28*sin(p.x*.91+p.y*.44-uTime*2.1)+.12*sin(p.y*1.9-p.x*.6+uTime*2.7);}
 void main(){
  vec2 p=vWorld.xz;float w=waves(p);float e=.24;
  float dx=waves(p+vec2(e,0.))-waves(p-vec2(e,0.));
  float dz=waves(p+vec2(0.,e))-waves(p-vec2(0.,e));
- vec3 normal=normalize(vec3(-dx*.085,1.,-dz*.085));
+ vec3 normal=normalize(vec3(-dx*.16,1.,-dz*.16));
  vec3 viewDir=normalize(uCamera-vWorld);
  vec3 lightDir=normalize(vec3(-.38,.86,.29));
- float fresnel=pow(1.-clamp(dot(normal,viewDir),0.,1.),3.);
+ float fresnel=pow(1.-clamp(dot(normal,viewDir),0.,1.),4.);
  float spec=pow(max(dot(reflect(-lightDir,normal),viewDir),0.),115.)*.95;
  float sparkle=pow(max(dot(reflect(-lightDir,normal),viewDir),0.),420.)*.6;
- float ripples=smoothstep(.65,1.4,w)*.10;
- vec3 deep=vec3(.018,.23,.34),turquoise=vec3(.035,.48,.55);
+ float ripples=smoothstep(.35,.85,w)*.045;
+ vec3 deep=vec3(.006,.045,.105),turquoise=vec3(.012,.19,.245);
  float r=length(p);
- float coast=1.-smoothstep(125.,169.,r);
- vec3 base=mix(deep,turquoise,coast*.72+.12);
- base+=ripples*vec3(.25,.65,.68);
- base=mix(base,vec3(.48,.76,.86),fresnel*.65);
- float foam=smoothstep(.83,1.,sin(r*.58-uTime*1.4+sin(atan(p.y,p.x)*11.)*.9))*(1.-smoothstep(139.,170.,r))*.28;
+ float coast=1.-smoothstep(135.,210.,r);
+ vec3 base=mix(deep,turquoise,coast*.62+.08);
+ base+=ripples*vec3(.06,.18,.2);
+ base=mix(base,vec3(.18,.34,.42),fresnel*.28);
+ float foam=smoothstep(.91,1.,sin(r*.58-uTime*1.4+sin(atan(p.y,p.x)*11.)*.9))*(1.-smoothstep(145.,170.,r))*.12;
  base=mix(base,vec3(.82,.94,.91),foam);
- base+=vec3(1.,.86,.61)*(spec+sparkle);
+ base+=vec3(.62,.76,.8)*(spec*.45+sparkle*.25);
  gl_FragColor=vec4(base,1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
