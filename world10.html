@@ -13,9 +13,44 @@ const colors={ 'Tropical Coast':0xd8c69c,'Ancient Rainforest':0x386b3e,'Sunlit S
 const mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,side:THREE.DoubleSide});
 const trunkMat=new THREE.MeshStandardMaterial({color:0x69523a}),leafMat=new THREE.MeshStandardMaterial({color:0x427b3f,roughness:1}),rockMat=new THREE.MeshStandardMaterial({color:0x88877c});
 const trunkG=new THREE.CylinderGeometry(.22,.4,1,5),leafG=new THREE.ConeGeometry(1,1,6),rockG=new THREE.DodecahedronGeometry(1,0);
+
+const fernMat=new THREE.MeshStandardMaterial({color:0x4c8750,side:THREE.DoubleSide,roughness:1});
+const flowerMat=new THREE.MeshStandardMaterial({color:0xe3b65f,side:THREE.DoubleSide,roughness:1});
+const fernGeo=new THREE.ConeGeometry(1,1,4),flowerGeo=new THREE.OctahedronGeometry(1,0);
+const logMat=new THREE.MeshStandardMaterial({color:0x71513b,roughness:1});
+const logGeo=new THREE.CylinderGeometry(.3,.42,1,6);
+const trailMat=new THREE.MeshStandardMaterial({color:0xa18b63,roughness:1,side:THREE.DoubleSide});
+function trailDistance(x,z){const center=55*Math.sin(z*.002)+32*Math.sin(z*.006+1.2);return Math.abs(x-center)}
+function addDetails(group,cx,cz){
+ const fernList=[],flowerList=[],logList=[];
+ for(let i=0;i<420;i++){
+  const wx=cx*CHUNK+(hash(cx*991+i*17,cz*431+i*7)-.5)*CHUNK;
+  const wz=cz*CHUNK+(hash(cx*223+i*13,cz*617+i*19)-.5)*CHUNK;
+  const h=height(wx,wz),b=biome(wx,wz),trail=trailDistance(wx,wz);
+  if(h<2||h>100||trail<4||hash(cx*31+i,cz*47)<.12)continue;
+  const dense=b==='Ancient Rainforest'||b==='Misty Jungle';
+  const q=hash(cx*53+i*3,cz*71+i*5);
+  if(q<.79)fernList.push([wx,h,wz,.3+hash(i,cx)*(.8+(dense?.7:0))]);
+  else if(q<.96)flowerList.push([wx,h,wz,.12+hash(i,cz)*.25]);
+  else logList.push([wx,h,wz,1.8+hash(i,cx+cz)*3]);
+ }
+ function instanced(geo,material,items,place){
+  const mesh=new THREE.InstancedMesh(geo,material,items.length);
+  items.forEach((item,i)=>{place(item,i);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix)});
+  mesh.instanceMatrix.needsUpdate=true;group.add(mesh);
+ }
+ instanced(fernGeo,fernMat,fernList,([wx,h,wz,k],i)=>{dummy.position.set(wx,h+k*.35,wz);dummy.rotation.set(0,hash(i,cx)*6.28,0);dummy.scale.set(k,k*.85,k)});
+ instanced(flowerGeo,flowerMat,flowerList,([wx,h,wz,k],i)=>{dummy.position.set(wx,h+k*1.8,wz);dummy.rotation.set(0,0,0);dummy.scale.set(k,k,k)});
+ instanced(logGeo,logMat,logList,([wx,h,wz,k],i)=>{dummy.position.set(wx,h+.3,wz);dummy.rotation.set(Math.PI/2,hash(i,cz)*6.28,0);dummy.scale.set(1,k,1)});
+ // A continuous, gently winding walking trail, sampled in each terrain chunk.
+ const trailGeo=new THREE.BufferGeometry(),vertices=[],indices=[];
+ for(let i=0;i<=40;i++){const wz=cz*CHUNK-CHUNK/2+i*CHUNK/40,wx=55*Math.sin(wz*.002)+32*Math.sin(wz*.006+1.2);for(const side of [-1,1]){const px=wx+side*2.1;vertices.push(px,height(px,wz)+.12,wz)}if(i<40){const j=i*2;indices.push(j,j+2,j+1,j+1,j+2,j+3)}}
+ trailGeo.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));trailGeo.setIndex(indices);trailGeo.computeVertexNormals();
+ const path=new THREE.Mesh(trailGeo,trailMat);group.add(path);
+}
 const loaded=new Map(),dummy=new THREE.Object3D();
-function createChunk(cx,cz){const group=new THREE.Group(),geo=new THREE.PlaneGeometry(CHUNK,CHUNK,RES,RES);geo.rotateX(-Math.PI/2);const p=geo.attributes.position,cs=[];for(let i=0;i<p.count;i++){const wx=cx*CHUNK+p.getX(i),wz=cz*CHUNK+p.getZ(i),h=height(wx,wz);p.setY(i,h);const c=new THREE.Color(h>85?0x92928b:h<2?0xd9c69e:colors[biome(wx,wz)]);c.multiplyScalar(.86+.23*noise(wx,wz,45));cs.push(c.r,c.g,c.b)}geo.setAttribute('color',new THREE.Float32BufferAttribute(cs,3));geo.computeVertexNormals();group.add(new THREE.Mesh(geo,mat));const trees=[],rocks=[];for(let i=0;i<115;i++){const rx=hash(cx*307+i,cz*131+i*7),rz=hash(cx*173+i*3,cz*239+i*11),wx=cx*CHUNK+(rx-.5)*CHUNK,wz=cz*CHUNK+(rz-.5)*CHUNK,h=height(wx,wz),b=biome(wx,wz);if(h<2||h>95||b==='Rocky Highlands'||hash(cx+i,cz-i)<(b==='Sunlit Savanna'?.75:.22))continue;trees.push([wx,h,wz,5+hash(i+cx,cz)*7])}const trunks=new THREE.InstancedMesh(trunkG,trunkMat,trees.length),leaves=new THREE.InstancedMesh(leafG,leafMat,trees.length);trees.forEach(([tx,ty,tz,h],i)=>{dummy.position.set(tx,ty+h*.42,tz);dummy.scale.set(1,h*.84,1);dummy.rotation.set(0,0,0);dummy.updateMatrix();trunks.setMatrixAt(i,dummy.matrix);dummy.position.set(tx,ty+h*.92,tz);dummy.scale.set(2.6,h*.68,2.6);dummy.updateMatrix();leaves.setMatrixAt(i,dummy.matrix)});trunks.instanceMatrix.needsUpdate=true;leaves.instanceMatrix.needsUpdate=true;group.add(trunks,leaves);for(let i=0;i<10;i++){const wx=cx*CHUNK+(hash(cx+i*7,cz)-.5)*CHUNK,wz=cz*CHUNK+(hash(cx,cz+i*13)-.5)*CHUNK,h=height(wx,wz);if(h<3)continue;const r=new THREE.Mesh(rockG,rockMat);r.position.set(wx,h+.4,wz);r.scale.set(1+hash(i,cx)*3,.5+hash(i,cz)*2,1+hash(cx,cz+i)*2);group.add(r)}scene.add(group);loaded.set(cx+','+cz,group)}
-function updateChunks(){const cx=Math.round(x/CHUNK),cz=Math.round(z/CHUNK),wanted=new Set();for(let a=-RADIUS;a<=RADIUS;a++)for(let b=-RADIUS;b<=RADIUS;b++){const xx=cx+a,zz=cz+b;if(Math.abs(xx*CHUNK)>MAX+CHUNK||Math.abs(zz*CHUNK)>MAX+CHUNK)continue;const key=xx+','+zz;wanted.add(key);if(!loaded.has(key))createChunk(xx,zz)}for(const [key,g] of loaded)if(!wanted.has(key)){scene.remove(g);g.traverse(o=>{if(o.geometry&&!([trunkG,leafG,rockG].includes(o.geometry)))o.geometry.dispose()});loaded.delete(key)}}
+function createChunk(cx,cz){const group=new THREE.Group(),geo=new THREE.PlaneGeometry(CHUNK,CHUNK,RES,RES);geo.rotateX(-Math.PI/2);const p=geo.attributes.position,cs=[];for(let i=0;i<p.count;i++){const wx=cx*CHUNK+p.getX(i),wz=cz*CHUNK+p.getZ(i),h=height(wx,wz);p.setY(i,h);const c=new THREE.Color(h>85?0x92928b:h<2?0xd9c69e:colors[biome(wx,wz)]);c.multiplyScalar(.86+.23*noise(wx,wz,45));cs.push(c.r,c.g,c.b)}geo.setAttribute('color',new THREE.Float32BufferAttribute(cs,3));geo.computeVertexNormals();group.add(new THREE.Mesh(geo,mat));const trees=[],rocks=[];for(let i=0;i<115;i++){const rx=hash(cx*307+i,cz*131+i*7),rz=hash(cx*173+i*3,cz*239+i*11),wx=cx*CHUNK+(rx-.5)*CHUNK,wz=cz*CHUNK+(rz-.5)*CHUNK,h=height(wx,wz),b=biome(wx,wz);if(h<2||h>95||b==='Rocky Highlands'||hash(cx+i,cz-i)<(b==='Sunlit Savanna'?.75:.22))continue;trees.push([wx,h,wz,5+hash(i+cx,cz)*7])}const trunks=new THREE.InstancedMesh(trunkG,trunkMat,trees.length),leaves=new THREE.InstancedMesh(leafG,leafMat,trees.length);trees.forEach(([tx,ty,tz,h],i)=>{dummy.position.set(tx,ty+h*.42,tz);dummy.scale.set(1,h*.84,1);dummy.rotation.set(0,0,0);dummy.updateMatrix();trunks.setMatrixAt(i,dummy.matrix);dummy.position.set(tx,ty+h*.92,tz);dummy.scale.set(2.6,h*.68,2.6);dummy.updateMatrix();leaves.setMatrixAt(i,dummy.matrix)});trunks.instanceMatrix.needsUpdate=true;leaves.instanceMatrix.needsUpdate=true;group.add(trunks,leaves);for(let i=0;i<10;i++){const wx=cx*CHUNK+(hash(cx+i*7,cz)-.5)*CHUNK,wz=cz*CHUNK+(hash(cx,cz+i*13)-.5)*CHUNK,h=height(wx,wz);if(h<3)continue;const r=new THREE.Mesh(rockG,rockMat);r.position.set(wx,h+.4,wz);r.scale.set(1+hash(i,cx)*3,.5+hash(i,cz)*2,1+hash(cx,cz+i)*2);group.add(r)}addDetails(group,cx,cz);scene.add(group);loaded.set(cx+','+cz,group)}
+function updateChunks(){const cx=Math.round(x/CHUNK),cz=Math.round(z/CHUNK),wanted=new Set();for(let a=-RADIUS;a<=RADIUS;a++)for(let b=-RADIUS;b<=RADIUS;b++){const xx=cx+a,zz=cz+b;if(Math.abs(xx*CHUNK)>MAX+CHUNK||Math.abs(zz*CHUNK)>MAX+CHUNK)continue;const key=xx+','+zz;wanted.add(key);if(!loaded.has(key))createChunk(xx,zz)}for(const [key,g] of loaded)if(!wanted.has(key)){scene.remove(g);g.traverse(o=>{if(o.geometry&&!([trunkG,leafG,rockG,fernGeo,flowerGeo,logGeo].includes(o.geometry)))o.geometry.dispose()});loaded.delete(key)}}
 const ocean=new THREE.Mesh(new THREE.PlaneGeometry(12000,12000),new THREE.MeshStandardMaterial({color:0x236d88,roughness:.34,metalness:.15}));ocean.rotation.x=-Math.PI/2;ocean.position.y=-1.5;scene.add(ocean);
 let x=0,z=-4220,yaw=Math.PI,pitch=0,walkYaw=Math.PI,looking=false,wasMoving=false;const keys={},axes={move:[0,0],look:[0,0]};function reset(){x=0;z=-4220;yaw=Math.PI;walkYaw=Math.PI;wasMoving=false;pitch=0;updateChunks()}document.getElementById('reset').onclick=reset;
 for(const [id,key] of [['move','move'],['look','look']]){const el=document.getElementById(id),nub=el.firstElementChild;function set(e){const r=el.getBoundingClientRect(),dx=(e.clientX-r.left-r.width/2)/(r.width*.5),dy=(e.clientY-r.top-r.height/2)/(r.height*.5),len=Math.max(1,Math.hypot(dx,dy));axes[key]=[dx/len,dy/len];nub.style.transform='translate('+axes[key][0]*38+'px,'+axes[key][1]*38+'px)'}el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);if(key==='look')looking=true;set(e)};el.onpointermove=e=>{if(el.hasPointerCapture(e.pointerId))set(e)};el.onpointerup=el.onpointercancel=()=>{axes[key]=[0,0];if(key==='look')looking=false;nub.style.transform=''}}window.onkeydown=e=>{keys[e.key.toLowerCase()]=true};window.onkeyup=e=>{keys[e.key.toLowerCase()]=false};
