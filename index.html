@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Island Explorer</title><style>
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#8dcce9;font-family:system-ui;color:white;touch-action:none}canvas{display:block}#help{position:absolute;top:12px;left:12px;right:12px;transition:opacity 1.2s ease;background:#163b4aab;padding:10px;border-radius:12px;font-size:13px;pointer-events:none}#reset{position:absolute;right:12px;top:12px;background:#153b49d9;color:white;border:0;border-radius:10px;padding:12px}#stick,#turnstick{position:absolute;bottom:25px;left:24px;width:120px;height:120px;border:2px solid #ffffff88;background:#ffffff33;border-radius:50%;touch-action:none}#nub,#turnnub{position:absolute;left:40px;top:40px;width:40px;height:40px;border-radius:50%;background:#ffffffbb}#turnstick{left:auto;position:absolute;bottom:25px;right:24px;width:120px;height:120px;border:2px solid #ffffff88;background:#ffffff33;border-radius:50%;touch-action:none}#turnnub{position:absolute;left:40px;top:40px;width:40px;height:40px;border-radius:50%;background:#ffffffbb}
-#versionTag{position:absolute;top:10px;left:10px;z-index:8;background:#163b4ad9;color:white;padding:7px 11px;border-radius:9px;font:600 13px system-ui;pointer-events:none}#help{top:48px;right:auto;max-width:calc(100vw - 40px)} </style><style>#scenicBtn{position:absolute;right:12px;top:12px;display:none;z-index:6;border:0;border-radius:12px;padding:12px;background:#163b4add;color:white}#scenicOverlay{position:absolute;inset:0;display:none;z-index:10;background:#102b31}#scenicImage{width:100%;height:100%;object-fit:cover;filter:saturate(1.1) contrast(1.06)}#scenicExit{position:absolute;right:15px;top:15px;border:0;border-radius:12px;padding:12px;background:#163b4add;color:white}#scenicLabel{position:absolute;bottom:20px;left:20px;color:white;background:#163b4aaa;padding:10px;border-radius:10px}#scenicButterfly{position:absolute;left:15%;top:65%;font-size:25px;animation:scenicFly 14s ease-in-out infinite}@keyframes scenicFly{0%{transform:translate(0,0);opacity:0}20%{opacity:1}85%{opacity:1}100%{transform:translate(65vw,-38vh);opacity:0}}</style></head><body><button id="scenicBtn">View scenery</button><div id="scenicOverlay"><img id="scenicImage" alt="Scenic snapshot from the game"><span id="scenicButterfly">🦋</span><button id="scenicExit">Return to exploring</button><div id="scenicLabel">A quiet moment · scenic snapshot</div></div><div id="versionTag">Island Explorer · v23</div><div id="help">Island Explorer · Vast mainland · Nature v23<br>Phone: left thumb walks slowly; right thumb turns slowly<br>Computer: WASD / arrows, drag to look</div><div id="stick"><div id="nub"></div></div><div id="turnstick"><div id="turnnub"></div></div><script type="module">
+#versionTag{position:absolute;top:10px;left:10px;z-index:8;background:#163b4ad9;color:white;padding:7px 11px;border-radius:9px;font:600 13px system-ui;pointer-events:none}#help{top:48px;right:auto;max-width:calc(100vw - 40px)} </style><style>#scenicBtn{position:absolute;right:12px;top:12px;display:none;z-index:6;border:0;border-radius:12px;padding:12px;background:#163b4add;color:white}#scenicOverlay{position:absolute;inset:0;display:none;z-index:10;background:#102b31}#scenicImage{width:100%;height:100%;object-fit:cover;filter:saturate(1.1) contrast(1.06)}#scenicExit{position:absolute;right:15px;top:15px;border:0;border-radius:12px;padding:12px;background:#163b4add;color:white}#scenicLabel{position:absolute;bottom:20px;left:20px;color:white;background:#163b4aaa;padding:10px;border-radius:10px}#scenicButterfly{position:absolute;left:15%;top:65%;font-size:25px;animation:scenicFly 14s ease-in-out infinite}@keyframes scenicFly{0%{transform:translate(0,0);opacity:0}20%{opacity:1}85%{opacity:1}100%{transform:translate(65vw,-38vh);opacity:0}}</style></head><body><button id="scenicBtn">View scenery</button><div id="scenicOverlay"><img id="scenicImage" alt="Scenic snapshot from the game"><span id="scenicButterfly">🦋</span><button id="scenicExit">Return to exploring</button><div id="scenicLabel">A quiet moment · scenic snapshot</div></div><div id="versionTag">Island Explorer · v24</div><div id="help">Island Explorer · Vast mainland · Nature v24<br>Phone: left thumb walks slowly; right thumb turns slowly<br>Computer: WASD / arrows, drag to look</div><div id="stick"><div id="nub"></div></div><div id="turnstick"><div id="turnnub"></div></div><script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js';
-window.addEventListener('error',e=>{document.getElementById('versionTag').textContent='Island Explorer · v23 · Error: '+e.message});const help=document.getElementById('help');setTimeout(()=>{help.style.opacity='0';setTimeout(()=>help.remove(),1300)},6500);
+window.addEventListener('error',e=>{document.getElementById('versionTag').textContent='Island Explorer · v24 · Error: '+e.message});const help=document.getElementById('help');setTimeout(()=>{help.style.opacity='0';setTimeout(()=>help.remove(),1300)},6500);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9acbe4);scene.fog=new THREE.FogExp2(0x9acbe4,0.00135);
 const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,900);const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.35;renderer.setSize(innerWidth,innerHeight);document.body.prepend(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xe5f5ff,0x4b6143,1.65));const sun=new THREE.DirectionalLight(0xffedcf,2.5);sun.position.set(-40,80,25);scene.add(sun);
@@ -394,6 +394,46 @@ const vista_head=new THREE.Mesh(new THREE.SphereGeometry(.48,12,9),whiteCoat);vi
 for(const lx of [-1.2,1.15])for(const lz of [-.42,.42]){const leg=new THREE.Mesh(new THREE.CylinderGeometry(.13,.18,1.5,7),whiteCoat);leg.position.set(lx,-1.05,lz);unicorn.add(leg)}
 const horn=new THREE.Mesh(new THREE.ConeGeometry(.14,1.1,12),goldHorn);horn.position.set(1.55,2.6,0);horn.rotation.z=-.3;unicorn.add(horn);
 unicorn.position.set(vistaX-43,height(vistaX-43,vistaZ+28)+2.25,vistaZ+28);unicorn.rotation.y=-.6;unicorn.scale.setScalar(1.65);scene.add(unicorn);
+
+
+// v24: landmark-rich discovery corridor beyond the opening hillside.
+{
+ const landmarkStone=new THREE.MeshStandardMaterial({color:0x777b70,roughness:1,flatShading:true});
+ const landmarkWater=new THREE.MeshStandardMaterial({color:0x9edfea,transparent:true,opacity:.86,side:THREE.DoubleSide,roughness:.22});
+ const landmarkFlowers=[0xf5d765,0xe7a9cb,0xf0eee0,0xa3b8ef].map(color=>new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.28,0),new THREE.MeshStandardMaterial({color}),1400));
+ const counts=[0,0,0,0];
+ // A ribbon of color follows the route from the spawn hill into the highlands.
+ for(let i=0;i<5000;i++){
+   const zz=-455+rand()*1150,centerX=65+75*Math.sin(zz*.008),xx=centerX+(rand()-.5)*260,yy=height(xx,zz);
+   if(yy<2||yy>42)continue;
+   const k=i%4,idx=counts[k]++;if(idx>=1400)continue;
+   addInstance(landmarkFlowers[k],idx,xx,yy+.4,zz,.7+rand()*.7,.7+rand()*.9,.7+rand()*.7);
+ }
+ landmarkFlowers.forEach((m,k)=>{m.count=counts[k];m.instanceMatrix.needsUpdate=true;scene.add(m)});
+ // Cascading rock walls and a broad basin create a recognizable destination.
+ const cx=90,cz=120,cy=height(cx,cz);
+ for(let i=0;i<32;i++){
+   const t=i/31,ang=t*Math.PI*1.35+Math.PI*.18,rr=30+rand()*9,xx=cx+Math.cos(ang)*rr,zz=cz+Math.sin(ang)*rr;
+   const hh=10+rand()*16,rock=new THREE.Mesh(new THREE.DodecahedronGeometry(1,1),landmarkStone);
+   rock.scale.set(4+rand()*4,hh*.55,4+rand()*4);rock.position.set(xx,height(xx,zz)+hh*.38,zz);rock.rotation.y=rand()*6.28;scene.add(rock);
+ }
+ const cascade=new THREE.Mesh(new THREE.PlaneGeometry(18,24),landmarkWater);
+ cascade.position.set(cx,cy+13,cz+24);scene.add(cascade);
+ const lagoon=new THREE.Mesh(new THREE.CircleGeometry(27,48),new THREE.MeshStandardMaterial({color:0x2e9ea7,transparent:true,opacity:.85,side:THREE.DoubleSide,roughness:.25}));
+ lagoon.rotation.x=-Math.PI/2;lagoon.position.set(cx,cy+.45,cz+35);scene.add(lagoon);
+ // Stone lookout ruins silhouetted against the mountain.
+ for(let i=0;i<9;i++){
+  const a=i*Math.PI*2/9,xx=-140+Math.cos(a)*13,zz=320+Math.sin(a)*13,hh=3+(i%3)*2;
+  const column=new THREE.Mesh(new THREE.CylinderGeometry(1.2,1.6,hh,8),landmarkStone);
+  column.position.set(xx,height(xx,zz)+hh/2,zz);scene.add(column);
+ }
+ // Distant rock pinnacles punctuate the skyline.
+ for(let i=0;i<14;i++){
+  const xx=-430+i*61,zz=560+Math.sin(i*1.7)*80,hh=15+rand()*35;
+  const spire=new THREE.Mesh(new THREE.DodecahedronGeometry(1,1),landmarkStone);
+  spire.scale.set(5+rand()*5,hh,5+rand()*5);spire.position.set(xx,height(xx,zz)+hh*.6,zz);scene.add(spire);
+ }
+}
 
 // Grotto landmark: a natural-looking rock arch and shaded alcove, not a fabricated deep cave system.
 const grottoX=-820,grottoZ=350,grottoY=height(grottoX,grottoZ);
