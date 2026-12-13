@@ -114,13 +114,32 @@ const grassGeo=new THREE.PlaneGeometry(.45,.8),grassMat=new THREE.MeshStandardMa
 const grassTufts=new THREE.InstancedMesh(grassGeo,grassMat,5000);let gc=0;
 for(let i=0;i<5000;i++){const gx=(rand()-.5)*1500,gz=(rand()-.5)*1500,gy=height(gx,gz);if(gy<2||gy>30)continue;addInstance(grassTufts,gc++,gx,gy+.25,gz,.5+rand(),.5+rand(),.5+rand(),0,rand()*6.28);}grassTufts.count=gc;scene.add(grassTufts);
 // Simple distant landmarks make the regions visibly different without costly assets.
-const markerMat=new THREE.MeshStandardMaterial({color:0x7b8981,roughness:1});
-const spireGeo=new THREE.ConeGeometry(1,1,7);
+// Broken, irregular stone formations instead of smooth geometric cones.
+const markerMat=new THREE.MeshStandardMaterial({color:0x7b8981,map:rockTexture,roughness:1,flatShading:true});
+const cragGeo=new THREE.DodecahedronGeometry(1,1);
 for(let i=0;i<32;i++){
  const lx=310+(rand()-.5)*260,lz=320+(rand()-.5)*320,ly=height(lx,lz);
- const spire=new THREE.Mesh(spireGeo,markerMat);
- const h=18+rand()*32;spire.scale.set(5+rand()*6,h,5+rand()*6);spire.position.set(lx,ly+h*.45,lz);scene.add(spire);
+ const h=9+rand()*18,crag=new THREE.Mesh(cragGeo,markerMat);
+ crag.scale.set(4+rand()*6,h*.55,4+rand()*5);crag.position.set(lx,ly+h*.38,lz);
+ crag.rotation.set(rand()*.22,rand()*6.28,(rand()-.5)*.28);scene.add(crag);
 }
+// Additional groves concentrated in pockets rather than evenly scattered.
+const groveTrunks=new THREE.InstancedMesh(trunkGeo,trunkMat,480);
+const groveLeaves=new THREE.InstancedMesh(leafGeo,leafMats[0],480);
+let groveCount=0;
+for(let g=0;g<12;g++){
+ const gx=(rand()-.5)*1250,gz=(rand()-.5)*1150;
+ for(let j=0;j<40;j++){
+  const angle=rand()*Math.PI*2,dist=Math.sqrt(rand())*(22+rand()*36);
+  const tx=gx+Math.cos(angle)*dist,tz=gz+Math.sin(angle)*dist,ty=height(tx,tz);
+  if(ty<3||ty>32||Math.hypot(tx,tz+550)<65)continue;
+  const h=4+rand()*6;
+  addInstance(groveTrunks,groveCount,tx,ty+h*.4,tz,.6,h*.8,.6);
+  addInstance(groveLeaves,groveCount,tx,ty+h*.85,tz,2.5+rand()*2.5,2.4+rand()*2,2.5+rand()*2);
+  groveCount++;
+ }
+}
+groveTrunks.count=groveLeaves.count=groveCount;scene.add(groveTrunks,groveLeaves);
 // Waterfall landmark in the misty valley, near the main path inland.
 const fallsX=125,fallsZ=-290,fallsY=height(125,-290);
 const fallRockMat=new THREE.MeshStandardMaterial({color:0x777e78,map:rockTexture,roughness:1});
