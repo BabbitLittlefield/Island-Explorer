@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Island Explorer</title><style>
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#8dcce9;font-family:system-ui;color:white;touch-action:none}canvas{display:block}#help{position:absolute;top:12px;left:12px;right:12px;transition:opacity 1.2s ease;background:#163b4aab;padding:10px;border-radius:12px;font-size:13px;pointer-events:none}#reset{position:absolute;right:12px;top:12px;background:#153b49d9;color:white;border:0;border-radius:10px;padding:12px}#stick,#turnstick{position:absolute;bottom:25px;left:24px;width:120px;height:120px;border:2px solid #ffffff88;background:#ffffff33;border-radius:50%;touch-action:none}#nub,#turnnub{position:absolute;left:40px;top:40px;width:40px;height:40px;border-radius:50%;background:#ffffffbb}#turnstick{left:auto;position:absolute;bottom:25px;right:24px;width:120px;height:120px;border:2px solid #ffffff88;background:#ffffff33;border-radius:50%;touch-action:none}#turnnub{position:absolute;left:40px;top:40px;width:40px;height:40px;border-radius:50%;background:#ffffffbb}
-</style><style>#scenicBtn{position:absolute;right:12px;top:12px;display:none;z-index:6;border:0;border-radius:12px;padding:12px;background:#163b4add;color:white}#scenicOverlay{position:absolute;inset:0;display:none;z-index:10;background:#102b31}#scenicImage{width:100%;height:100%;object-fit:cover;filter:saturate(1.1) contrast(1.06)}#scenicExit{position:absolute;right:15px;top:15px;border:0;border-radius:12px;padding:12px;background:#163b4add;color:white}#scenicLabel{position:absolute;bottom:20px;left:20px;color:white;background:#163b4aaa;padding:10px;border-radius:10px}#scenicButterfly{position:absolute;left:15%;top:65%;font-size:25px;animation:scenicFly 14s ease-in-out infinite}@keyframes scenicFly{0%{transform:translate(0,0);opacity:0}20%{opacity:1}85%{opacity:1}100%{transform:translate(65vw,-38vh);opacity:0}}</style></head><body><button id="scenicBtn">View scenery</button><div id="scenicOverlay"><img id="scenicImage" alt="Scenic snapshot from the game"><span id="scenicButterfly">🦋</span><button id="scenicExit">Return to exploring</button><div id="scenicLabel">A quiet moment · scenic snapshot</div></div><div id="help">Island Explorer · Vast mainland · Scenic v12<br>Phone: left thumb walks slowly; right thumb turns slowly<br>Computer: WASD / arrows, drag to look</div><div id="stick"><div id="nub"></div></div><div id="turnstick"><div id="turnnub"></div></div><script type="module">
+</style><style>#scenicBtn{position:absolute;right:12px;top:12px;display:none;z-index:6;border:0;border-radius:12px;padding:12px;background:#163b4add;color:white}#scenicOverlay{position:absolute;inset:0;display:none;z-index:10;background:#102b31}#scenicImage{width:100%;height:100%;object-fit:cover;filter:saturate(1.1) contrast(1.06)}#scenicExit{position:absolute;right:15px;top:15px;border:0;border-radius:12px;padding:12px;background:#163b4add;color:white}#scenicLabel{position:absolute;bottom:20px;left:20px;color:white;background:#163b4aaa;padding:10px;border-radius:10px}#scenicButterfly{position:absolute;left:15%;top:65%;font-size:25px;animation:scenicFly 14s ease-in-out infinite}@keyframes scenicFly{0%{transform:translate(0,0);opacity:0}20%{opacity:1}85%{opacity:1}100%{transform:translate(65vw,-38vh);opacity:0}}</style></head><body><button id="scenicBtn">View scenery</button><div id="scenicOverlay"><img id="scenicImage" alt="Scenic snapshot from the game"><span id="scenicButterfly">🦋</span><button id="scenicExit">Return to exploring</button><div id="scenicLabel">A quiet moment · scenic snapshot</div></div><div id="help">Island Explorer · Vast mainland · Nature v13<br>Phone: left thumb walks slowly; right thumb turns slowly<br>Computer: WASD / arrows, drag to look</div><div id="stick"><div id="nub"></div></div><div id="turnstick"><div id="turnnub"></div></div><script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js';
 const help=document.getElementById('help');setTimeout(()=>{help.style.opacity='0';setTimeout(()=>help.remove(),1300)},6500);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9acbe4);scene.fog=new THREE.FogExp2(0x9acbe4,0.00135);
@@ -42,7 +42,7 @@ void main(){
 const water=new THREE.Mesh(new THREE.PlaneGeometry(2200,2200,2,2),waterMat);
 water.rotation.x=-Math.PI/2;water.position.y=-1.6;scene.add(water);
 // Large mainland: coastal south, rainforest, savanna, highlands and northern peaks.
-const WORLD=1600,HALF=WORLD/2;
+const WORLD=3200,HALF=WORLD/2;
 function height(x,z){
  const coast=THREE.MathUtils.smoothstep(z,-660,-515);
  const rolling=5+5*Math.sin(x*.017)*Math.cos(z*.019)+3*Math.sin(x*.044+z*.021);
@@ -55,7 +55,7 @@ function height(x,z){
  return THREE.MathUtils.lerp(-7+(z+660)*.08,inland,coast);
 }
 function noise(x,z){return .25*Math.sin(x*.43+Math.cos(z*.2))*Math.cos(z*.39-x*.1)}
-const N=320,S=WORLD;let geo=new THREE.PlaneGeometry(S,S,N,N);geo.rotateX(-Math.PI/2);
+const N=480,S=WORLD;let geo=new THREE.PlaneGeometry(S,S,N,N);geo.rotateX(-Math.PI/2);
 const p=geo.attributes.position,colors=[];
 const sand=new THREE.Color(0xdcc69c),grass=new THREE.Color(0x83a663),jungleColor=new THREE.Color(0x426e3f),meadow=new THREE.Color(0xb3b779),rockColor=new THREE.Color(0x7e8277),mystic=new THREE.Color(0x688a84);
 for(let i=0;i<p.count;i++){
@@ -94,7 +94,7 @@ const crowns=leafMats.map(m=>new THREE.InstancedMesh(leafGeo,m,1200*16));
 const treeDummy=new THREE.Object3D();let trunkCount=0,branchCount=0,leafCounts=[0,0,0,0,0];
 function addInstance(mesh,index,px,py,pz,sx,sy,sz,rx=0,ry=0,rz=0){treeDummy.position.set(px,py,pz);treeDummy.rotation.set(rx,ry,rz);treeDummy.scale.set(sx,sy,sz);treeDummy.updateMatrix();mesh.setMatrixAt(index,treeDummy.matrix)}
 for(let i=0;i<1200;i++){
- const tx=(rand()-.5)*1500,tz=(rand()-.5)*1400+45,ty=height(tx,tz);
+ const tx=(rand()-.5)*3000,tz=(rand()-.5)*2900+45,ty=height(tx,tz);
  if(ty<2.5||ty>32||Math.hypot(tx,tz+555)<48||Math.hypot(tx-145,tz-245)<95)continue;
  const h=5+rand()*7,wide=1.3+rand()*1.6,rot=rand()*6.283;
  addInstance(trunks,trunkCount++,tx,ty+h*.43,tz,1,h*.86,1,0,rot);
@@ -112,10 +112,10 @@ trunks.count=trunkCount;branches.count=branchCount;scene.add(trunks,branches);
 for(let k=0;k<crowns.length;k++){crowns[k].count=leafCounts[k];crowns[k].instanceMatrix.needsUpdate=true;scene.add(crowns[k])}
 const rockGeo=new THREE.DodecahedronGeometry(1,2),rockMat=new THREE.MeshStandardMaterial({color:0x85857b,map:rockTexture,roughness:1});
 const rocks=new THREE.InstancedMesh(rockGeo,rockMat,200);let rc=0;
-for(let i=0;i<200;i++){const rx=(rand()-.5)*1500,rz=(rand()-.5)*1500,ry=height(rx,rz);if(ry<1.5)continue;addInstance(rocks,rc++,rx,ry+.25,rz,.4+rand()*1.6,.3+rand()*.9,.5+rand()*1.4,rand(),rand()*6,rand());}rocks.count=rc;scene.add(rocks);
+for(let i=0;i<200;i++){const rx=(rand()-.5)*3000,rz=(rand()-.5)*3000,ry=height(rx,rz);if(ry<1.5)continue;addInstance(rocks,rc++,rx,ry+.25,rz,.4+rand()*1.6,.3+rand()*.9,.5+rand()*1.4,rand(),rand()*6,rand());}rocks.count=rc;scene.add(rocks);
 const grassGeo=new THREE.PlaneGeometry(.45,.8),grassMat=new THREE.MeshStandardMaterial({color:0x6c9651,roughness:1,side:THREE.DoubleSide});
 const grassTufts=new THREE.InstancedMesh(grassGeo,grassMat,5000);let gc=0;
-for(let i=0;i<5000;i++){const gx=(rand()-.5)*1500,gz=(rand()-.5)*1500,gy=height(gx,gz);if(gy<2||gy>30)continue;addInstance(grassTufts,gc++,gx,gy+.25,gz,.5+rand(),.5+rand(),.5+rand(),0,rand()*6.28);}grassTufts.count=gc;scene.add(grassTufts);
+for(let i=0;i<5000;i++){const gx=(rand()-.5)*3000,gz=(rand()-.5)*3000,gy=height(gx,gz);if(gy<2||gy>30)continue;addInstance(grassTufts,gc++,gx,gy+.25,gz,.5+rand(),.5+rand(),.5+rand(),0,rand()*6.28);}grassTufts.count=gc;scene.add(grassTufts);
 // Simple distant landmarks make the regions visibly different without costly assets.
 // Broken, irregular stone formations instead of smooth geometric cones.
 const markerMat=new THREE.MeshStandardMaterial({color:0x7b8981,map:rockTexture,roughness:1,flatShading:true});
@@ -131,7 +131,7 @@ const groveTrunks=new THREE.InstancedMesh(trunkGeo,barkMat,480);
 const groveLeaves=new THREE.InstancedMesh(leafGeo,leafMats[0],480);
 let groveCount=0;
 for(let g=0;g<12;g++){
- const gx=(rand()-.5)*1250,gz=(rand()-.5)*1150;
+ const gx=(rand()-.5)*2500,gz=(rand()-.5)*2300;
  for(let j=0;j<40;j++){
   const angle=rand()*Math.PI*2,dist=Math.sqrt(rand())*(22+rand()*36);
   const tx=gx+Math.cos(angle)*dist,tz=gz+Math.sin(angle)*dist,ty=height(tx,tz);
@@ -149,7 +149,7 @@ const scrub=new THREE.InstancedMesh(new THREE.ConeGeometry(1,1,5),scrubMat,900);
 const pebbles=new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1,0),rockMat,650);
 let sc=0,pc=0;
 for(let i=0;i<1250;i++){
- const px=(rand()-.5)*1400,pz=(rand()-.5)*1400,py=height(px,pz);
+ const px=(rand()-.5)*2800,pz=(rand()-.5)*2800,py=height(px,pz);
  if(py<3||py>34||Math.hypot(px,pz+550)<30)continue;
  if(i%2===0&&pc<650)addInstance(pebbles,pc++,px,py+.15,pz,.2+rand()*.7,.15+rand()*.4,.3+rand()*.7,0,rand()*6.28);
  else if(sc<900)addInstance(scrub,sc++,px,py+.5,pz,.45+rand()*.6,.6+rand()*.8,.45+rand()*.6,0,rand()*6.28);
@@ -181,7 +181,7 @@ function updateWildlife(dt,time){
   if(dist<38){a.angle=Math.atan2(dx,dz);a.speed=a.kind==='deer'?4:2.6}
   else {a.angle+=Math.sin(time*.28+a.phase)*dt*.22;a.speed=a.kind==='deer'?.55:.35}
   a.px+=Math.sin(a.angle)*a.speed*dt;a.pz+=Math.cos(a.angle)*a.speed*dt;
-  a.px=THREE.MathUtils.clamp(a.px,-730,730);a.pz=THREE.MathUtils.clamp(a.pz,-730,730);
+  a.px=THREE.MathUtils.clamp(a.px,-1500,1500);a.pz=THREE.MathUtils.clamp(a.pz,-1500,1500);
   a.group.position.set(a.px,height(a.px,a.pz)+Math.max(0,Math.sin(time*5+a.phase))*(dist<38?.15:.035),a.pz);
   a.group.rotation.y=a.angle;
  }
@@ -215,30 +215,67 @@ function stoneBlock(px,pz,w,h,d,rot=0){
  block.position.set(px,height(px,pz)+h/2,pz);block.rotation.y=rot;scene.add(block);
 }
 for(let i=0;i<10;i++){const a=i*.63;stoneBlock(-265+Math.cos(a)*10,370+Math.sin(a)*10,3.5,1.4+(i%4)*1.1,2.5,a);}
-const fallsX=145,fallsZ=245;
+const upperFallsX=145,upperFallsZ=245;
 const cliffMat=new THREE.MeshStandardMaterial({color:0x676d67,roughness:1});
 for(let i=0;i<13;i++){
- const xx=fallsX-30+i*5;
+ const xx=upperFallsX-30+i*5;
  const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(1,1),cliffMat);
- rock.position.set(xx,height(xx,fallsZ)+6,fallsZ+10);
+ rock.position.set(xx,height(xx,upperFallsZ)+6,upperFallsZ+10);
  rock.scale.set(4,7+(i%3)*2,5);scene.add(rock);
 }
 const fallsMat=new THREE.MeshStandardMaterial({color:0x9cdef1,transparent:true,opacity:.7,side:THREE.DoubleSide,roughness:.18});
 const falls=new THREE.Mesh(new THREE.PlaneGeometry(13,16,12,12),fallsMat);
-falls.position.set(fallsX,height(fallsX,fallsZ)+8,fallsZ+15);scene.add(falls);
+falls.position.set(upperFallsX,height(upperFallsX,upperFallsZ)+8,upperFallsZ+15);scene.add(falls);
 const pool=new THREE.Mesh(new THREE.CircleGeometry(23,40),new THREE.MeshStandardMaterial({color:0x458f9d,transparent:true,opacity:.84,roughness:.25,side:THREE.DoubleSide}));
-pool.rotation.x=-Math.PI/2;pool.position.set(fallsX,height(fallsX,fallsZ)+.6,fallsZ+18);scene.add(pool);
+pool.rotation.x=-Math.PI/2;pool.position.set(upperFallsX,height(upperFallsX,upperFallsZ)+.6,upperFallsZ+18);scene.add(pool);
 const flowerColors=[0xe6c9ef,0xf5d67b,0xe5edf9,0xdba8a2];
 const flowerGeo=new THREE.IcosahedronGeometry(.34,0);
 const flowerMeshes=flowerColors.map(color=>new THREE.InstancedMesh(flowerGeo,new THREE.MeshStandardMaterial({color,roughness:1}),350));
 const flowerCounts=[0,0,0,0],flowerDummy=new THREE.Object3D();
 for(let i=0;i<1250;i++){
- const px=(rand()-.5)*1450,pz=(rand()-.5)*1350,py=height(px,pz),k=i%4;
+ const px=(rand()-.5)*2900,pz=(rand()-.5)*2700,py=height(px,pz),k=i%4;
  if(py<3||py>45||Math.hypot(px,pz+550)<20)continue;
  flowerDummy.position.set(px,py+.45,pz);flowerDummy.scale.set(.7,1.2,.7);flowerDummy.rotation.set(0,rand()*6.28,0);flowerDummy.updateMatrix();
  flowerMeshes[k].setMatrixAt(flowerCounts[k]++,flowerDummy.matrix);
 }
 flowerMeshes.forEach((m,i)=>{m.count=flowerCounts[i];m.instanceMatrix.needsUpdate=true;scene.add(m)});
+
+
+// Lightweight regional diversity: autumn trees, conifers, fallen timber, paths and river ribbons.
+const autumnPalette=[0xc17b32,0xe0a849,0x9b4e31,0x7e9b58];
+const autumnCrowns=autumnPalette.map(c=>new THREE.InstancedMesh(new THREE.ConeGeometry(1,1,7),new THREE.MeshStandardMaterial({color:c,roughness:1}),130));
+const autumnTrunks=new THREE.InstancedMesh(trunkGeo,barkMat,520);let ac=0;
+for(let i=0;i<520;i++){
+ const tx=(rand()-.5)*2940,tz=(rand()-.5)*2900,ty=height(tx,tz);
+ if(ty<3||ty>43)continue;
+ const h=5+rand()*8,kind=i%4;
+ addInstance(autumnTrunks,ac,tx,ty+h*.38,tz,.8,h*.76,.8);
+ addInstance(autumnCrowns[kind],Math.floor(ac/4),tx,ty+h*.83,tz,2.1+rand()*1.7,h*.65,2.1+rand()*1.7,0,rand()*6.28);
+ ac++;
+}
+autumnTrunks.count=ac;scene.add(autumnTrunks);
+autumnCrowns.forEach((m,k)=>{m.count=Math.floor((ac+3-k)/4);m.instanceMatrix.needsUpdate=true;scene.add(m)});
+const logGeo=new THREE.CylinderGeometry(.24,.38,1,7);
+const fallenLogs=new THREE.InstancedMesh(logGeo,barkMat,240);let lc=0;
+for(let i=0;i<240;i++){const lx=(rand()-.5)*2900,lz=(rand()-.5)*2900,ly=height(lx,lz);if(ly<3||ly>48)continue;addInstance(fallenLogs,lc++,lx,ly+.25,lz,.8,3+rand()*5,.8,Math.PI/2,rand()*6.28,0)}
+fallenLogs.count=lc;scene.add(fallenLogs);
+const riverMat=new THREE.MeshStandardMaterial({color:0x397f93,roughness:.25,metalness:.08,side:THREE.DoubleSide,transparent:true,opacity:.88});
+for(const offset of [-860,920]){
+ const vertices=[],indices=[],steps=145;
+ for(let i=0;i<=steps;i++){
+  const t=i/steps,z=-1470+t*2940,x=offset+72*Math.sin(z*.004+offset)+24*Math.sin(z*.013);
+  const y=height(x,z)+.35,width=7+2*Math.sin(t*13);
+  vertices.push(x-width,y,z,x+width,y,z);
+  if(i<steps){const j=i*2;indices.push(j,j+1,j+2,j+1,j+3,j+2)}
+ }
+ const riverGeo=new THREE.BufferGeometry();riverGeo.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));riverGeo.setIndex(indices);riverGeo.computeVertexNormals();
+ scene.add(new THREE.Mesh(riverGeo,riverMat));
+}
+// Sparse visible fish in the waterfall pool; no additional game controls or services.
+const fishMat=new THREE.MeshStandardMaterial({color:0xc9a875,roughness:.6});
+const fish=[];
+for(let i=0;i<8;i++){const f=new THREE.Group(),body=new THREE.Mesh(new THREE.SphereGeometry(1,8,6),fishMat);body.scale.set(.75,.19,.27);f.add(body);const tail=new THREE.Mesh(new THREE.ConeGeometry(.28,.55,3),fishMat);tail.rotation.z=Math.PI/2;tail.position.x=-.85;f.add(tail);scene.add(f);fish.push({f,angle:i*6.28/8,r:5+i*1.5,phase:i*.8})}
+function updateFish(time){for(const a of fish){const angle=time*.25+a.angle,fx=upperFallsX+Math.cos(angle)*a.r,fz=upperFallsZ+18+Math.sin(angle)*a.r;a.f.position.set(fx,height(upperFallsX,upperFallsZ)+.65,fz);a.f.rotation.y=-angle}}
 
 const scenicBtn=document.getElementById('scenicBtn'),scenicOverlay=document.getElementById('scenicOverlay');let scenicOpen=false;scenicBtn.onclick=()=>{renderer.render(scene,camera);try{document.getElementById('scenicImage').src=renderer.domElement.toDataURL('image/png')}catch(e){document.getElementById('scenicImage').style.display='none'}scenicOverlay.style.display='block';scenicOpen=true};document.getElementById('scenicExit').onclick=()=>{scenicOpen=false;scenicOverlay.style.display='none'};
 const skySun=new THREE.Mesh(new THREE.SphereGeometry(9,24,16),new THREE.MeshBasicMaterial({color:0xfff3d7,fog:false}));skySun.position.set(-150,125,-230);scene.add(skySun);
@@ -246,5 +283,5 @@ let x=0,z=-550,yaw=Math.PI,pitch=0,walkYaw=Math.PI,wasWalking=false;const keys={
 let joyX=0,joyY=0;const stick=document.getElementById('stick'),nub=document.getElementById('nub');function moveJoy(e){const r=stick.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),d=Math.max(1,Math.hypot(dx,dy)),m=Math.min(d,43);joyX=dx/d*m/43;joyY=dy/d*m/43;nub.style.transform='translate('+joyX*43+'px,'+joyY*43+'px)'}stick.onpointerdown=e=>{stick.setPointerCapture(e.pointerId);moveJoy(e)};stick.onpointermove=e=>{if(stick.hasPointerCapture(e.pointerId))moveJoy(e)};function release(){joyX=joyY=0;nub.style.transform=''}stick.onpointerup=release;stick.onpointercancel=release;
 let turnX=0,turnY=0;const turnstick=document.getElementById('turnstick'),turnnub=document.getElementById('turnnub');function moveTurn(e){const r=turnstick.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),d=Math.max(1,Math.hypot(dx,dy)),m=Math.min(d,43);turnX=dx/d*m/43;turnY=dy/d*m/43;turnnub.style.transform='translate('+turnX*43+'px,'+turnY*43+'px)'}turnstick.onpointerdown=e=>{turnstick.setPointerCapture(e.pointerId);moveTurn(e)};turnstick.onpointermove=e=>{if(turnstick.hasPointerCapture(e.pointerId))moveTurn(e)};function releaseTurn(){turnX=turnY=0;turnnub.style.transform=''}turnstick.onpointerup=releaseTurn;turnstick.onpointercancel=releaseTurn;
 let drag=null;renderer.domElement.onpointerdown=e=>{drag={id:e.pointerId,x:e.clientX,y:e.clientY};renderer.domElement.setPointerCapture(e.pointerId)};renderer.domElement.onpointermove=e=>{if(!drag||drag.id!==e.pointerId)return;yaw-=(e.clientX-drag.x)*.0035;pitch=Math.max(-.9,Math.min(.9,pitch-(e.clientY-drag.y)*.004));drag.x=e.clientX;drag.y=e.clientY};renderer.domElement.onpointerup=()=>drag=null;
-const avatar=new THREE.Group();const avatarBody=new THREE.Mesh(new THREE.CapsuleGeometry(.35,1.1,4,8),new THREE.MeshStandardMaterial({color:0x39536d}));avatar.add(avatarBody);scene.add(avatar);let thirdPerson=false;const viewBtn=document.createElement('button');viewBtn.textContent='Third-person view';viewBtn.style.cssText='position:absolute;top:10px;right:10px;background:#173b4cbb;color:white;border:1px solid #ffffff77;border-radius:9px;padding:8px;font:12px system-ui;';document.body.appendChild(viewBtn);viewBtn.onclick=()=>{thirdPerson=!thirdPerson;viewBtn.textContent=thirdPerson?'First-person view':'Third-person view'};const reticle=document.createElement('div');reticle.style.cssText='position:absolute;top:50%;left:50%;width:5px;height:5px;border:1px solid #fff9;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none';document.body.appendChild(reticle);const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);if(scenicOpen)return;scenicBtn.style.display=(Math.hypot(x+265,z-370)<110||Math.hypot(x-145,z-245)<95)?'block':'none';let dt=Math.min(clock.getDelta(),.05);yaw-=Math.sign(turnX)*Math.pow(Math.abs(turnX),1.7)*.45*dt;pitch=Math.max(-.9,Math.min(.9,pitch-Math.sign(turnY)*Math.pow(Math.abs(turnY),1.7)*0.35*dt));let forward=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)-joyY,side=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joyX;let mag=Math.max(1,Math.hypot(forward,side));forward/=mag;side/=mag;let walking=Math.abs(forward)>.06;if(walking&&!wasWalking)walkYaw=yaw;wasWalking=walking;if(!walking)walkYaw=yaw;walkYaw-=side*.95*dt;if(walking&&Math.abs(turnX)<.06){const a=Math.atan2(Math.sin(walkYaw-yaw),Math.cos(walkYaw-yaw));yaw+=a*Math.min(1,dt*4)}let speed=10;x-=Math.sin(walkYaw)*forward*speed*dt;z-=Math.cos(walkYaw)*forward*speed*dt;x=Math.max(-775,Math.min(775,x));z=Math.max(-775,Math.min(775,z));camera.position.set(x,Math.max(height(x,z)+1.8,0.4),z);regionHud.textContent=regionName(x,z)+' · '+Math.round(x)+', '+Math.round(z);camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch;if(thirdPerson){camera.position.x+=Math.sin(yaw)*5;camera.position.z+=Math.cos(yaw)*5;camera.position.y+=2.1;avatar.position.set(x,height(x,z)+.9,z);avatar.rotation.y=yaw;avatar.visible=true;}else{avatar.visible=false;}updateWildlife(dt,clock.elapsedTime);falls.material.opacity=.64+.13*Math.sin(clock.elapsedTime*3);waterUniforms.uTime.value=clock.elapsedTime;waterUniforms.uCamera.value.copy(camera.position);renderer.render(scene,camera)}animate();onresize=()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)};
+const avatar=new THREE.Group();const avatarBody=new THREE.Mesh(new THREE.CapsuleGeometry(.35,1.1,4,8),new THREE.MeshStandardMaterial({color:0x39536d}));avatar.add(avatarBody);scene.add(avatar);let thirdPerson=false;const viewBtn=document.createElement('button');viewBtn.textContent='Third-person view';viewBtn.style.cssText='position:absolute;top:10px;right:10px;background:#173b4cbb;color:white;border:1px solid #ffffff77;border-radius:9px;padding:8px;font:12px system-ui;';document.body.appendChild(viewBtn);viewBtn.onclick=()=>{thirdPerson=!thirdPerson;viewBtn.textContent=thirdPerson?'First-person view':'Third-person view'};const reticle=document.createElement('div');reticle.style.cssText='position:absolute;top:50%;left:50%;width:5px;height:5px;border:1px solid #fff9;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none';document.body.appendChild(reticle);const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);if(scenicOpen)return;scenicBtn.style.display=(Math.hypot(x+265,z-370)<110||Math.hypot(x-145,z-245)<95)?'block':'none';let dt=Math.min(clock.getDelta(),.05);yaw-=Math.sign(turnX)*Math.pow(Math.abs(turnX),1.7)*.45*dt;pitch=Math.max(-.9,Math.min(.9,pitch-Math.sign(turnY)*Math.pow(Math.abs(turnY),1.7)*0.35*dt));let forward=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)-joyY,side=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joyX;let mag=Math.max(1,Math.hypot(forward,side));forward/=mag;side/=mag;let walking=Math.abs(forward)>.06;if(walking&&!wasWalking)walkYaw=yaw;wasWalking=walking;if(!walking)walkYaw=yaw;walkYaw-=side*.95*dt;if(walking&&Math.abs(turnX)<.06){const a=Math.atan2(Math.sin(walkYaw-yaw),Math.cos(walkYaw-yaw));yaw+=a*Math.min(1,dt*4)}let speed=10;x-=Math.sin(walkYaw)*forward*speed*dt;z-=Math.cos(walkYaw)*forward*speed*dt;x=Math.max(-1550,Math.min(1550,x));z=Math.max(-1550,Math.min(1550,z));camera.position.set(x,Math.max(height(x,z)+1.8,0.4),z);regionHud.textContent=regionName(x,z)+' · '+Math.round(x)+', '+Math.round(z);camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch;if(thirdPerson){camera.position.x+=Math.sin(yaw)*5;camera.position.z+=Math.cos(yaw)*5;camera.position.y+=2.1;avatar.position.set(x,height(x,z)+.9,z);avatar.rotation.y=yaw;avatar.visible=true;}else{avatar.visible=false;}updateWildlife(dt,clock.elapsedTime);updateFish(clock.elapsedTime);falls.material.opacity=.64+.13*Math.sin(clock.elapsedTime*3);waterUniforms.uTime.value=clock.elapsedTime;waterUniforms.uCamera.value.copy(camera.position);renderer.render(scene,camera)}animate();onresize=()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)};
 </script></body></html>
