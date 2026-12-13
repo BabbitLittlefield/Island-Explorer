@@ -86,7 +86,9 @@ if(moving&&!wasMoving)walkYaw=yaw;
 wasMoving=moving;
 walkYaw-=steer*1.35*dt;
 if(looking){yaw-=axes.look[0]*.72*dt;pitch=THREE.MathUtils.clamp(pitch-axes.look[1]*.5*dt,-1.1,1.1)}
-else {const delta=Math.atan2(Math.sin(walkYaw-yaw),Math.cos(walkYaw-yaw));yaw+=delta*Math.min(1,dt*4.5);pitch+=(0-pitch)*Math.min(1,dt*3)}
+if(!moving){walkYaw=yaw}
+else if(!looking){const delta=Math.atan2(Math.sin(walkYaw-yaw),Math.cos(walkYaw-yaw));yaw+=delta*Math.min(1,dt*4.5)}
+if(!looking){pitch+=(0-pitch)*Math.min(1,dt*3)}
 const speed=7;
 x=THREE.MathUtils.clamp(x-Math.sin(walkYaw)*forward*speed*dt,-MAX,MAX);
 z=THREE.MathUtils.clamp(z-Math.cos(walkYaw)*forward*speed*dt,-MAX,MAX);
