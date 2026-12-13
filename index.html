@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Island Explorer</title><style>
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#8dcce9;font-family:system-ui;color:white;touch-action:none}canvas{display:block}#help{position:absolute;top:12px;left:12px;background:#163b4aab;padding:10px;border-radius:12px;font-size:13px;pointer-events:none}#reset{position:absolute;right:12px;top:12px;background:#153b49d9;color:white;border:0;border-radius:10px;padding:12px}#stick,#turnstick{position:absolute;bottom:25px;left:24px;width:120px;height:120px;border:2px solid #ffffff88;background:#ffffff33;border-radius:50%;touch-action:none}#nub,#turnnub{position:absolute;left:40px;top:40px;width:40px;height:40px;border-radius:50%;background:#ffffffbb}#turnstick{left:auto;position:absolute;bottom:25px;right:24px;width:120px;height:120px;border:2px solid #ffffff88;background:#ffffff33;border-radius:50%;touch-action:none}#turnnub{position:absolute;left:40px;top:40px;width:40px;height:40px;border-radius:50%;background:#ffffffbb}
-</style></head><body><div id="help">Island Explorer · Wander freely<br>Phone: left thumb walks slowly; right thumb turns slowly<br>Computer: WASD / arrows, drag to look</div><button id="reset">Back to beach</button><div id="stick"><div id="nub"></div></div><div id="turnstick"><div id="turnnub"></div></div><script type="module">
+</style></head><body><div id="help">Island Explorer · Vast mainland<br>Phone: left thumb walks slowly; right thumb turns slowly<br>Computer: WASD / arrows, drag to look</div><button id="reset">Back to beach</button><div id="stick"><div id="nub"></div></div><div id="turnstick"><div id="turnnub"></div></div><script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js';
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x9acbe4);scene.fog=new THREE.FogExp2(0x9acbe4,0.0035);
-const camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,400);const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.35;renderer.setSize(innerWidth,innerHeight);document.body.prepend(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9acbe4);scene.fog=new THREE.FogExp2(0x9acbe4,0.00135);
+const camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,900);const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.35;renderer.setSize(innerWidth,innerHeight);document.body.prepend(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xe5f5ff,0x4b6143,1.65));const sun=new THREE.DirectionalLight(0xffedcf,2.5);sun.position.set(-40,80,25);scene.add(sun);
 const waterUniforms={uTime:{value:0},uCamera:{value:new THREE.Vector3()}};
 const waterMat=new THREE.ShaderMaterial({uniforms:waterUniforms,side:THREE.DoubleSide,vertexShader:`
@@ -38,14 +38,42 @@ void main(){
  #include <colorspace_fragment>
 }
 `});
-const water=new THREE.Mesh(new THREE.PlaneGeometry(1000,1000,2,2),waterMat);
+const water=new THREE.Mesh(new THREE.PlaneGeometry(2200,2200,2,2),waterMat);
 water.rotation.x=-Math.PI/2;water.position.y=-1.6;scene.add(water);
-function height(x,z){let r=Math.hypot(x,z);let edge=THREE.MathUtils.smoothstep(r,90,160);return (1-edge)*(3.5+6*Math.sin(x*.045)*Math.cos(z*.05)+2.4*Math.sin(z*.11+x*.045)) -edge*6}
-function noise(x,z){return Math.sin(x*.41+Math.cos(z*.18))*Math.cos(z*.36-x*.11)*.18+Math.sin(x*1.8+z*.9)*.045}const N=190,S=375;let geo=new THREE.PlaneGeometry(S,S,N,N);geo.rotateX(-Math.PI/2);const p=geo.attributes.position;let colors=[];const sand=new THREE.Color(0xe5d4aa),grass=new THREE.Color(0xb1c4a1),high=new THREE.Color(0x9fb68f);for(let i=0;i<p.count;i++){let x=p.getX(i),z=p.getZ(i),y=height(x,z)+noise(x,z);p.setY(i,y);let c=(y<2.5?sand:y>5?high:grass).clone();let n=.82+.22*Math.sin(x*.7+Math.cos(z*.4))+.08*Math.sin(z*2.3+x*1.7);c.multiplyScalar(n);colors.push(c.r,c.g,c.b)}geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));geo.computeVertexNormals();scene.add(new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide,roughness:1})));
+// Large mainland: coastal south, rainforest, savanna, highlands and northern peaks.
+const WORLD=1600,HALF=WORLD/2;
+function height(x,z){
+ const coast=THREE.MathUtils.smoothstep(z,-660,-515);
+ const rolling=5+5*Math.sin(x*.017)*Math.cos(z*.019)+3*Math.sin(x*.044+z*.021);
+ const valley=7*Math.exp(-Math.pow((x-145-95*Math.sin(z*.006))/100,2));
+ const mountains=45*Math.exp(-Math.pow((z-430)/235,2))*(.5+.5*Math.sin(x*.013+1.4)*Math.sin(x*.026-.5));
+ const western=22*Math.exp(-Math.pow((x+430)/165,2))*THREE.MathUtils.smoothstep(z,-120,300);
+ const jungle=4*Math.sin(x*.008+z*.012);
+ const inland=rolling+mountains+western+jungle-valley;
+ return THREE.MathUtils.lerp(-7+(z+660)*.08,inland,coast);
+}
+function noise(x,z){return .25*Math.sin(x*.43+Math.cos(z*.2))*Math.cos(z*.39-x*.1)}
+const N=320,S=WORLD;let geo=new THREE.PlaneGeometry(S,S,N,N);geo.rotateX(-Math.PI/2);
+const p=geo.attributes.position,colors=[];
+const sand=new THREE.Color(0xdcc69c),grass=new THREE.Color(0x83a663),jungleColor=new THREE.Color(0x426e3f),meadow=new THREE.Color(0xb3b779),rockColor=new THREE.Color(0x7e8277),mystic=new THREE.Color(0x688a84);
+for(let i=0;i<p.count;i++){
+ const x=p.getX(i),z=p.getZ(i),y=height(x,z)+noise(x,z);p.setY(i,y);
+ let c;
+ if(y<2.8&&z< -485)c=sand.clone();
+ else if(y>31)c=rockColor.clone();
+ else if(x< -170&&z> -200)c=jungleColor.clone();
+ else if(x>210&&z> -160)c=meadow.clone();
+ else if(Math.hypot(x-145,z-245)<130)c=mystic.clone();
+ else c=grass.clone();
+ const variation=.89+.13*Math.sin(x*.23+Math.cos(z*.19))+.06*Math.sin(z*.63+x*.37);
+ c.multiplyScalar(variation);colors.push(c.r,c.g,c.b);
+}
+geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));geo.computeVertexNormals();
+scene.add(new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide,roughness:1})));
 let seed=42;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
 const loader=new THREE.TextureLoader();const textureBase='https://raw.githubusercontent.com/mrdoob/three.js/master/examples/textures/terrain/';
 function terrainTexture(name,repeat){const t=loader.load(textureBase+name,()=>{},undefined,()=>{});t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(repeat,repeat);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return t}
-const grassTexture=terrainTexture('grasslight-big.jpg',42),rockTexture=terrainTexture('backgrounddetailed6.jpg',18);
+const grassTexture=terrainTexture('grasslight-big.jpg',115),rockTexture=terrainTexture('backgrounddetailed6.jpg',18);
 const groundMat=new THREE.MeshStandardMaterial({map:grassTexture,vertexColors:true,roughness:1});
 const oldGround=scene.children.find(o=>o.isMesh&&o.geometry===geo);if(oldGround){oldGround.material=groundMat}
 const sandTexture=terrainTexture('grasslight-big-nm.jpg',35);
@@ -56,14 +84,14 @@ const leafMap=leafTexture();const leafMats=[0xffffff,0xc3d6ad,0x8eb67b,0xd5dfae,
 const trunkGeo=new THREE.CylinderGeometry(.22,.38,1,7);
 const branchGeo=new THREE.CylinderGeometry(.055,.14,1,5);
 const leafGeo=new THREE.PlaneGeometry(1,1);
-const trunks=new THREE.InstancedMesh(trunkGeo,barkMat,480);
-const branches=new THREE.InstancedMesh(branchGeo,barkMat,480*6);
-const crowns=leafMats.map(m=>new THREE.InstancedMesh(leafGeo,m,480*16));
+const trunks=new THREE.InstancedMesh(trunkGeo,barkMat,1200);
+const branches=new THREE.InstancedMesh(branchGeo,barkMat,1200*6);
+const crowns=leafMats.map(m=>new THREE.InstancedMesh(leafGeo,m,1200*16));
 const treeDummy=new THREE.Object3D();let trunkCount=0,branchCount=0,leafCounts=[0,0,0,0,0];
 function addInstance(mesh,index,px,py,pz,sx,sy,sz,rx=0,ry=0,rz=0){treeDummy.position.set(px,py,pz);treeDummy.rotation.set(rx,ry,rz);treeDummy.scale.set(sx,sy,sz);treeDummy.updateMatrix();mesh.setMatrixAt(index,treeDummy.matrix)}
-for(let i=0;i<480;i++){
- const tx=(rand()-.5)*288,tz=(rand()-.5)*288,ty=height(tx,tz);
- if(ty<1.3||Math.hypot(tx,tz)>139||Math.hypot(tx,tz+139)<28)continue;
+for(let i=0;i<1200;i++){
+ const tx=(rand()-.5)*1500,tz=(rand()-.5)*1400+45,ty=height(tx,tz);
+ if(ty<2.5||ty>32||Math.hypot(tx,tz+555)<48||Math.hypot(tx-145,tz-245)<95)continue;
  const h=5+rand()*7,wide=1.3+rand()*1.6,rot=rand()*6.283;
  addInstance(trunks,trunkCount++,tx,ty+h*.43,tz,1,h*.86,1,0,rot);
  for(let b=0;b<6;b++){
@@ -80,14 +108,26 @@ trunks.count=trunkCount;branches.count=branchCount;scene.add(trunks,branches);
 for(let k=0;k<crowns.length;k++){crowns[k].count=leafCounts[k];crowns[k].instanceMatrix.needsUpdate=true;scene.add(crowns[k])}
 const rockGeo=new THREE.DodecahedronGeometry(1,2),rockMat=new THREE.MeshStandardMaterial({color:0x85857b,map:rockTexture,roughness:1});
 const rocks=new THREE.InstancedMesh(rockGeo,rockMat,200);let rc=0;
-for(let i=0;i<200;i++){const rx=(rand()-.5)*300,rz=(rand()-.5)*300,ry=height(rx,rz);if(ry<-.7||Math.hypot(rx,rz)>148)continue;addInstance(rocks,rc++,rx,ry+.25,rz,.4+rand()*1.6,.3+rand()*.9,.5+rand()*1.4,rand(),rand()*6,rand());}rocks.count=rc;scene.add(rocks);
+for(let i=0;i<200;i++){const rx=(rand()-.5)*1500,rz=(rand()-.5)*1500,ry=height(rx,rz);if(ry<1.5)continue;addInstance(rocks,rc++,rx,ry+.25,rz,.4+rand()*1.6,.3+rand()*.9,.5+rand()*1.4,rand(),rand()*6,rand());}rocks.count=rc;scene.add(rocks);
 const grassGeo=new THREE.PlaneGeometry(.45,.8),grassMat=new THREE.MeshStandardMaterial({color:0x6c9651,roughness:1,side:THREE.DoubleSide});
 const grassTufts=new THREE.InstancedMesh(grassGeo,grassMat,5000);let gc=0;
-for(let i=0;i<5000;i++){const gx=(rand()-.5)*290,gz=(rand()-.5)*290,gy=height(gx,gz);if(gy<1||Math.hypot(gx,gz)>138)continue;addInstance(grassTufts,gc++,gx,gy+.25,gz,.5+rand(),.5+rand(),.5+rand(),0,rand()*6.28);}grassTufts.count=gc;scene.add(grassTufts);
+for(let i=0;i<5000;i++){const gx=(rand()-.5)*1500,gz=(rand()-.5)*1500,gy=height(gx,gz);if(gy<2||gy>30)continue;addInstance(grassTufts,gc++,gx,gy+.25,gz,.5+rand(),.5+rand(),.5+rand(),0,rand()*6.28);}grassTufts.count=gc;scene.add(grassTufts);
+// Simple distant landmarks make the regions visibly different without costly assets.
+const markerMat=new THREE.MeshStandardMaterial({color:0x7b8981,roughness:1});
+const spireGeo=new THREE.ConeGeometry(1,1,7);
+for(let i=0;i<32;i++){
+ const lx=310+(rand()-.5)*260,lz=320+(rand()-.5)*320,ly=height(lx,lz);
+ const spire=new THREE.Mesh(spireGeo,markerMat);
+ const h=18+rand()*32;spire.scale.set(5+rand()*6,h,5+rand()*6);spire.position.set(lx,ly+h*.45,lz);scene.add(spire);
+}
+const regionHud=document.createElement('div');
+regionHud.style.cssText='position:absolute;bottom:156px;left:12px;background:#143a3ca8;padding:7px 11px;border-radius:9px;color:white;font:12px system-ui;pointer-events:none';
+document.body.appendChild(regionHud);
+function regionName(x,z){if(z< -485)return 'Tropical Coast';if(z>260)return 'Northern Highlands';if(x< -170)return 'Deep Rainforest';if(x>210)return 'Sunlit Meadows';if(Math.hypot(x-145,z-245)<155)return 'Misty Valley';return 'Rolling Greenlands';}
 const skySun=new THREE.Mesh(new THREE.SphereGeometry(9,24,16),new THREE.MeshBasicMaterial({color:0xfff3d7,fog:false}));skySun.position.set(-150,125,-230);scene.add(skySun);
-let x=0,z=-139,yaw=Math.PI,pitch=0;const keys={};onkeydown=e=>{keys[e.key.toLowerCase()]=true;if(e.key.startsWith('Arrow'))e.preventDefault()};onkeyup=e=>keys[e.key.toLowerCase()]=false;document.getElementById('reset').onclick=()=>{x=0;z=-139;yaw=Math.PI;pitch=0};
+let x=0,z=-550,yaw=Math.PI,pitch=0;const keys={};onkeydown=e=>{keys[e.key.toLowerCase()]=true;if(e.key.startsWith('Arrow'))e.preventDefault()};onkeyup=e=>keys[e.key.toLowerCase()]=false;document.getElementById('reset').onclick=()=>{x=0;z=-550;yaw=Math.PI;pitch=0};
 let joyX=0,joyY=0;const stick=document.getElementById('stick'),nub=document.getElementById('nub');function moveJoy(e){const r=stick.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),d=Math.max(1,Math.hypot(dx,dy)),m=Math.min(d,43);joyX=dx/d*m/43;joyY=dy/d*m/43;nub.style.transform='translate('+joyX*43+'px,'+joyY*43+'px)'}stick.onpointerdown=e=>{stick.setPointerCapture(e.pointerId);moveJoy(e)};stick.onpointermove=e=>{if(stick.hasPointerCapture(e.pointerId))moveJoy(e)};function release(){joyX=joyY=0;nub.style.transform=''}stick.onpointerup=release;stick.onpointercancel=release;
 let turnX=0,turnY=0;const turnstick=document.getElementById('turnstick'),turnnub=document.getElementById('turnnub');function moveTurn(e){const r=turnstick.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),d=Math.max(1,Math.hypot(dx,dy)),m=Math.min(d,43);turnX=dx/d*m/43;turnY=dy/d*m/43;turnnub.style.transform='translate('+turnX*43+'px,'+turnY*43+'px)'}turnstick.onpointerdown=e=>{turnstick.setPointerCapture(e.pointerId);moveTurn(e)};turnstick.onpointermove=e=>{if(turnstick.hasPointerCapture(e.pointerId))moveTurn(e)};function releaseTurn(){turnX=turnY=0;turnnub.style.transform=''}turnstick.onpointerup=releaseTurn;turnstick.onpointercancel=releaseTurn;
 let drag=null;renderer.domElement.onpointerdown=e=>{drag={id:e.pointerId,x:e.clientX,y:e.clientY};renderer.domElement.setPointerCapture(e.pointerId)};renderer.domElement.onpointermove=e=>{if(!drag||drag.id!==e.pointerId)return;yaw-=(e.clientX-drag.x)*.006;pitch=Math.max(-.9,Math.min(.9,pitch-(e.clientY-drag.y)*.004));drag.x=e.clientX;drag.y=e.clientY};renderer.domElement.onpointerup=()=>drag=null;
-const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.05);yaw-=Math.sign(turnX)*Math.pow(Math.abs(turnX),1.7)*1.05*dt;pitch=Math.max(-.9,Math.min(.9,pitch-Math.sign(turnY)*Math.pow(Math.abs(turnY),1.7)*0.35*dt));let forward=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)-joyY,side=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joyX;let mag=Math.max(1,Math.hypot(forward,side));forward/=mag;side/=mag;let speed=4.5;x+=(Math.sin(yaw)*forward+Math.cos(yaw)*side)*speed*dt;z+=(-Math.cos(yaw)*forward+Math.sin(yaw)*side)*speed*dt;let r=Math.hypot(x,z);if(r>145){x*=145/r;z*=145/r}camera.position.set(x,Math.max(height(x,z)+1.8,0.4),z);camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch;waterUniforms.uTime.value=clock.elapsedTime;waterUniforms.uCamera.value.copy(camera.position);renderer.render(scene,camera)}animate();onresize=()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)};
+const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.05);yaw-=Math.sign(turnX)*Math.pow(Math.abs(turnX),1.7)*1.05*dt;pitch=Math.max(-.9,Math.min(.9,pitch-Math.sign(turnY)*Math.pow(Math.abs(turnY),1.7)*0.35*dt));let forward=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)-joyY,side=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joyX;let mag=Math.max(1,Math.hypot(forward,side));forward/=mag;side/=mag;let speed=13;x+=(Math.sin(yaw)*forward+Math.cos(yaw)*side)*speed*dt;z+=(-Math.cos(yaw)*forward+Math.sin(yaw)*side)*speed*dt;x=Math.max(-775,Math.min(775,x));z=Math.max(-775,Math.min(775,z));camera.position.set(x,Math.max(height(x,z)+1.8,0.4),z);regionHud.textContent=regionName(x,z)+' · '+Math.round(x)+', '+Math.round(z);camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch;waterUniforms.uTime.value=clock.elapsedTime;waterUniforms.uCamera.value.copy(camera.position);renderer.render(scene,camera)}animate();onresize=()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)};
 </script></body></html>
