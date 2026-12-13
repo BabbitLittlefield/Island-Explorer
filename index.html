@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Island Explorer</title><style>
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#8dcce9;font-family:system-ui;color:white;touch-action:none}canvas{display:block}#help{position:absolute;top:12px;left:12px;right:12px;transition:opacity 1.2s ease;background:#163b4aab;padding:10px;border-radius:12px;font-size:13px;pointer-events:none}#reset{position:absolute;right:12px;top:12px;background:#153b49d9;color:white;border:0;border-radius:10px;padding:12px}#stick,#turnstick{position:absolute;bottom:25px;left:24px;width:120px;height:120px;border:2px solid #ffffff88;background:#ffffff33;border-radius:50%;touch-action:none}#nub,#turnnub{position:absolute;left:40px;top:40px;width:40px;height:40px;border-radius:50%;background:#ffffffbb}#turnstick{left:auto;position:absolute;bottom:25px;right:24px;width:120px;height:120px;border:2px solid #ffffff88;background:#ffffff33;border-radius:50%;touch-action:none}#turnnub{position:absolute;left:40px;top:40px;width:40px;height:40px;border-radius:50%;background:#ffffffbb}
-#versionTag{position:absolute;top:10px;left:10px;z-index:8;background:#163b4ad9;color:white;padding:7px 11px;border-radius:9px;font:600 13px system-ui;pointer-events:none}#help{top:48px;right:auto;max-width:calc(100vw - 40px)} </style><style>#scenicBtn{position:absolute;right:12px;top:12px;display:none;z-index:6;border:0;border-radius:12px;padding:12px;background:#163b4add;color:white}#scenicOverlay{position:absolute;inset:0;display:none;z-index:10;background:#102b31}#scenicImage{width:100%;height:100%;object-fit:cover;filter:saturate(1.1) contrast(1.06)}#scenicExit{position:absolute;right:15px;top:15px;border:0;border-radius:12px;padding:12px;background:#163b4add;color:white}#scenicLabel{position:absolute;bottom:20px;left:20px;color:white;background:#163b4aaa;padding:10px;border-radius:10px}#scenicButterfly{position:absolute;left:15%;top:65%;font-size:25px;animation:scenicFly 14s ease-in-out infinite}@keyframes scenicFly{0%{transform:translate(0,0);opacity:0}20%{opacity:1}85%{opacity:1}100%{transform:translate(65vw,-38vh);opacity:0}}</style></head><body><button id="scenicBtn">View scenery</button><div id="scenicOverlay"><img id="scenicImage" alt="Scenic snapshot from the game"><span id="scenicButterfly">🦋</span><button id="scenicExit">Return to exploring</button><div id="scenicLabel">A quiet moment · scenic snapshot</div></div><div id="versionTag">Island Explorer · v20</div><div id="help">Island Explorer · Vast mainland · Nature v20<br>Phone: left thumb walks slowly; right thumb turns slowly<br>Computer: WASD / arrows, drag to look</div><div id="stick"><div id="nub"></div></div><div id="turnstick"><div id="turnnub"></div></div><script type="module">
+#versionTag{position:absolute;top:10px;left:10px;z-index:8;background:#163b4ad9;color:white;padding:7px 11px;border-radius:9px;font:600 13px system-ui;pointer-events:none}#help{top:48px;right:auto;max-width:calc(100vw - 40px)} </style><style>#scenicBtn{position:absolute;right:12px;top:12px;display:none;z-index:6;border:0;border-radius:12px;padding:12px;background:#163b4add;color:white}#scenicOverlay{position:absolute;inset:0;display:none;z-index:10;background:#102b31}#scenicImage{width:100%;height:100%;object-fit:cover;filter:saturate(1.1) contrast(1.06)}#scenicExit{position:absolute;right:15px;top:15px;border:0;border-radius:12px;padding:12px;background:#163b4add;color:white}#scenicLabel{position:absolute;bottom:20px;left:20px;color:white;background:#163b4aaa;padding:10px;border-radius:10px}#scenicButterfly{position:absolute;left:15%;top:65%;font-size:25px;animation:scenicFly 14s ease-in-out infinite}@keyframes scenicFly{0%{transform:translate(0,0);opacity:0}20%{opacity:1}85%{opacity:1}100%{transform:translate(65vw,-38vh);opacity:0}}</style></head><body><button id="scenicBtn">View scenery</button><div id="scenicOverlay"><img id="scenicImage" alt="Scenic snapshot from the game"><span id="scenicButterfly">🦋</span><button id="scenicExit">Return to exploring</button><div id="scenicLabel">A quiet moment · scenic snapshot</div></div><div id="versionTag">Island Explorer · v21</div><div id="help">Island Explorer · Vast mainland · Nature v21<br>Phone: left thumb walks slowly; right thumb turns slowly<br>Computer: WASD / arrows, drag to look</div><div id="stick"><div id="nub"></div></div><div id="turnstick"><div id="turnnub"></div></div><script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js';
 const help=document.getElementById('help');setTimeout(()=>{help.style.opacity='0';setTimeout(()=>help.remove(),1300)},6500);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9acbe4);scene.fog=new THREE.FogExp2(0x9acbe4,0.00135);
@@ -325,7 +325,7 @@ for(let i=0;i<1050;i++){
 scree.count=screeCount;scene.add(scree);
 
 // Dense woodland patches and undergrowth: instancing keeps draw calls low on phones.
-const forestCenters=[[-750,110],[-610,370],[-900,-320],[-350,-400],[500,-260],[740,180],[980,540],[-1040,740],[280,730],[-700,1000],[1050,-780],[-1120,-900],[450,1120],[-220,-1050]];
+const forestCenters=[[0,-260],[130,-90],[-110,30],[280,140],[-420,120],[-260,570],[40,520],[-750,110],[-610,370],[-900,-320],[-350,-400],[500,-260],[740,180],[980,540],[-1040,740],[280,730],[-700,1000],[1050,-780],[-1120,-900],[450,1120],[-220,-1050]];
 const forestTrunks=new THREE.InstancedMesh(new THREE.CylinderGeometry(.2,.37,1,7),barkMat,4800);
 const forestBranches=new THREE.InstancedMesh(branchGeo,barkMat,4800*4);
 const forestLeaves=leafMats.map(m=>new THREE.InstancedMesh(leafGeo,m,4800*9));
@@ -333,7 +333,7 @@ const undergrowth=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,1),new
 let ft=0,fb=0,uc=0;const fl=[0,0,0,0,0];
 for(let i=0;i<4800;i++){
  const center=forestCenters[Math.floor(rand()*forestCenters.length)];
- const theta=rand()*Math.PI*2,dist=Math.sqrt(rand())*(95+rand()*105);
+ const theta=rand()*Math.PI*2,dist=Math.sqrt(rand())*(75+rand()*90);
  const tx=center[0]+Math.cos(theta)*dist,tz=center[1]+Math.sin(theta)*dist,ty=height(tx,tz);
  if(Math.abs(tx)>1510||Math.abs(tz)>1510||ty<3||ty>43||Math.hypot(tx+265,tz-370)<85)continue;
  const h=7+rand()*10,wide=2.5+rand()*2.3,rot=rand()*6.28;
@@ -355,6 +355,45 @@ for(let i=0;i<4800;i++){
 forestTrunks.count=ft;forestBranches.count=fb;scene.add(forestTrunks,forestBranches);
 forestLeaves.forEach((m,k)=>{m.count=fl[k];m.instanceMatrix.needsUpdate=true;scene.add(m)});
 undergrowth.count=uc;undergrowth.instanceMatrix.needsUpdate=true;scene.add(undergrowth);
+
+
+// Discovery ridge: dramatic cliffs, waterfall basin, flowers and wildlife visible beyond the first hills.
+// Instanced natural detail avoids hundreds of individual draw calls on mobile.
+const vistaRockMat=new THREE.MeshStandardMaterial({color:0x77776c,roughness:.95,flatShading:true});
+const vistaMossMat=new THREE.MeshStandardMaterial({color:0x425d3d,roughness:1});
+const vistaWaterMat=new THREE.MeshStandardMaterial({color:0x91dbe3,transparent:true,opacity:.76,roughness:.19,side:THREE.DoubleSide,emissive:0x163d48,emissiveIntensity:.2});
+const vistaX=165,vistaZ=390,vistaBase=height(vistaX,vistaZ);
+for(let i=0;i<28;i++){
+ const a=i*2.39996,r=16+Math.sqrt(i)*8,px=vistaX+Math.cos(a)*r,pz=vistaZ+Math.sin(a)*r;
+ const h=8+rand()*24;
+ const boulder=new THREE.Mesh(new THREE.DodecahedronGeometry(1,1),i%4?vistaRockMat:vistaMossMat);
+ boulder.position.set(px,height(px,pz)+h*.35,pz);boulder.scale.set(4+rand()*7,h,5+rand()*7);
+ boulder.rotation.set(rand()*.2,rand()*6.28,rand()*.15);scene.add(boulder);
+}
+const vistaStream=new THREE.Mesh(new THREE.PlaneGeometry(24,35),vistaWaterMat);
+vistaStream.position.set(vistaX,vistaBase+14,vistaZ+3);vistaStream.rotation.x=-.08;scene.add(vistaStream);
+const vistaMist=new THREE.Mesh(new THREE.SphereGeometry(11,16,10),new THREE.MeshBasicMaterial({color:0xc7e7e8,transparent:true,opacity:.22,depthWrite:false}));
+vistaMist.position.set(vistaX,vistaBase+2,vistaZ+10);vistaMist.scale.set(2,.6,1.3);scene.add(vistaMist);
+const flowerColors=[0xf3c95e,0xe7b6da,0xf1e9cd,0x8d9edb,0xdb735b];
+const flowerMeshes=flowerColors.map(c=>new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.26,0),new THREE.MeshStandardMaterial({color:c,roughness:.9}),900));
+const flowerCounts=[0,0,0,0,0];
+for(let i=0;i<3900;i++){
+ const px=(rand()-.5)*1050,pz=-320+rand()*1180,py=height(px,pz);
+ if(py<2||py>52||Math.hypot(px-vistaX,pz-vistaZ)<32)continue;
+ const k=Math.floor(rand()*5),j=flowerCounts[k]++;if(j>=900)continue;
+ addInstance(flowerMeshes[k],j,px,py+.4,pz,.6+rand()*.8,.7+rand(),.6+rand()*.8);
+}
+flowerMeshes.forEach((m,k)=>{m.count=Math.min(900,flowerCounts[k]);m.instanceMatrix.needsUpdate=true;scene.add(m)});
+// A rare white unicorn at the hidden waterfall overlook: a discoverable landmark.
+const unicorn=new THREE.Group();
+const whiteCoat=new THREE.MeshStandardMaterial({color:0xf0eee6,roughness:.82});
+const goldHorn=new THREE.MeshStandardMaterial({color:0xe7d9a0,metalness:.4,roughness:.35});
+const body=new THREE.Mesh(new THREE.SphereGeometry(1,12,9),whiteCoat);body.scale.set(1.9,.8,.65);unicorn.add(body);
+const neck=new THREE.Mesh(new THREE.CylinderGeometry(.35,.48,1.7,9),whiteCoat);neck.position.set(1.25,.95,0);neck.rotation.z=-.3;unicorn.add(neck);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.48,12,9),whiteCoat);head.position.set(1.45,1.85,0);head.scale.set(1.15,.7,.8);unicorn.add(head);
+for(const lx of [-1.2,1.15])for(const lz of [-.42,.42]){const leg=new THREE.Mesh(new THREE.CylinderGeometry(.13,.18,1.5,7),whiteCoat);leg.position.set(lx,-1.05,lz);unicorn.add(leg)}
+const horn=new THREE.Mesh(new THREE.ConeGeometry(.14,1.1,12),goldHorn);horn.position.set(1.55,2.6,0);horn.rotation.z=-.3;unicorn.add(horn);
+unicorn.position.set(vistaX-43,height(vistaX-43,vistaZ+28)+2.25,vistaZ+28);unicorn.rotation.y=-.6;unicorn.scale.setScalar(1.65);scene.add(unicorn);
 
 // Grotto landmark: a natural-looking rock arch and shaded alcove, not a fabricated deep cave system.
 const grottoX=-820,grottoZ=350,grottoY=height(grottoX,grottoZ);
